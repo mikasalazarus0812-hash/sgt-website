@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sgttools.co.za/sitemap.xml
