@@ -193,7 +193,7 @@ footer.site .lnk{background:none;border:none;padding:0;text-align:left;cursor:po
 <div><h4>Visit &amp; call</h4><span>53 Poplar Avenue, Lenasia</span><span>072 125 2703 · 071 316 6325</span><span>069 269 0578</span><span>sales@sgttools.co.za</span></div>
 <div><h4>Staff</h4><a href="#admin">Orders &amp; quotes inbox</a><a href="#contacts">Website contacts</a><span class="small">Demo: shows every order, quote and enquiry placed on this site.</span></div>
 </div>
-<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">1.3</span> – what’s new</a></div>
+<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">1.3.1</span> – what’s new</a></div>
 </footer>
 <div id="toastHost" aria-live="polite"></div>
 
@@ -216,8 +216,10 @@ var WA='27721252703';
 //           auto-sorted, and picked up by the SGT Hub. Leave '' to keep submissions in the browser only.
 // web3formsKey: emails a copy of every submission to info@sgttools.co.za.
 // payfast: fill in merchantId + merchantKey (sandbox first) to take real card payments. Empty = simulated card page.
-var SITE_CONFIG={version:'1.3',relayUrl:'',web3formsKey:'701182cc-a0f0-4a34-a8f9-eea05941fc81',
+var SITE_CONFIG={version:'1.3.1',relayUrl:'',web3formsKey:'701182cc-a0f0-4a34-a8f9-eea05941fc81',
   payfast:{merchantId:'',merchantKey:'',sandbox:true}};
+function liveSite(){return /(^|\.)sgttools\.co\.za$/.test(location.hostname)}
+function cardOn(){return payfastOn()||!liveSite()} // live site: no simulated card payments
 function relayOn(){return /^https:\/\/script\.google\.com\//.test(SITE_CONFIG.relayUrl)}
 function payfastOn(){var pf=SITE_CONFIG.payfast||{};return !!(pf.merchantId&&pf.merchantKey&&location.protocol==='https:')}
 function md5(str){
@@ -579,13 +581,14 @@ function readCust(prefix,needAddress){
   return ok?c:null;
 }
 V.checkout=function(){
+  if(!cardOn()&&checkoutState.pay==='card')checkoutState.pay='eft';
   var cl=cartLines();if(!cl.length)return '<div class="wrap"><div class="empty" style="margin:40px 0">Your cart is empty. <button class="link" data-go="catalogue">Browse the catalogue</button></div></div>';
   var t=totals();
   var pr=function(v,title,desc){return '<label class="radio'+(checkoutState.pay===v?' on':'')+'"><input type="radio" name="pay" value="'+v+'" '+(checkoutState.pay===v?'checked':'')+'><span><strong>'+title+'</strong><br><span class="small muted">'+desc+'</span></span></label>'};
   return '<div class="wrap"><div class="crumb"><a href="#cart">Cart</a> / <strong style="color:var(--ink)">Checkout</strong></div><h1 style="margin:6px 0 20px">Checkout</h1><form id="coForm" class="two" novalidate>'+
   '<div style="display:flex;flex-direction:column;gap:20px"><section class="card panel"><h3>Your details</h3><div class="fgrid">'+custFields('co',{address:checkoutState.delivery==='deliver'})+'</div></section>'+
   '<section class="card panel"><h3>Delivery</h3><label class="radio'+(checkoutState.delivery==='collect'?' on':'')+'"><input type="radio" name="codel" value="collect" '+(checkoutState.delivery==='collect'?'checked':'')+'><span><strong>Collect in store</strong><br><span class="small muted">53 Poplar Avenue, Lenasia · ready in about 2 hours</span></span></label><label class="radio'+(checkoutState.delivery==='deliver'?' on':'')+'"><input type="radio" name="codel" value="deliver" '+(checkoutState.delivery==='deliver'?'checked':'')+'><span><strong>Deliver to me</strong><br><span class="small muted">'+money(DELIVERY_FEE)+', free over '+money(FREE_DELIVERY_OVER)+'</span></span></label></section>'+
-  '<section class="card panel"><h3>Payment</h3>'+pr('card','Card (online)','Visa / Mastercard via a secure payment page')+pr('eft','EFT / bank transfer','We email banking details; order is released once paid')+pr('store','Pay on collection','Pay by card or cash at the counter')+'</section></div>'+
+  '<section class="card panel"><h3>Payment</h3>'+(cardOn()?pr('card','Card (online)','Visa / Mastercard via a secure payment page'):'')+pr('eft','EFT / bank transfer','We email banking details; order is released once paid')+pr('store','Pay on collection','Pay by card or cash at the counter')+'</section></div>'+
   '<section class="card panel buy" style="position:sticky;top:150px"><h3>Order summary</h3>'+cl.map(function(l){return '<div class="tot small"><span>'+l.q+' × '+esc(l.p.n)+'</span><span>'+money(l.total)+'</span></div>'}).join('')+
   '<div style="border-top:1px solid var(--line2);padding-top:10px;display:flex;flex-direction:column;gap:6px"><div class="tot"><span class="muted">Subtotal</span><span>'+money(t.sub)+'</span></div><div class="tot"><span class="muted">Delivery</span><span>'+(t.del?money(t.del):'Free')+'</span></div><div class="tot"><span class="muted">VAT</span><span>Not charged</span></div><div class="tot big"><span>Total</span><span>'+money(t.tot)+'</span></div></div>'+
   '<button class="btn btn-gold" type="submit" style="min-height:52px">'+(checkoutState.pay==='card'?'Continue to payment':'Place order')+'</button><a href="#cart" class="small" style="text-align:center">Back to cart</a></section></form></div>';
@@ -688,6 +691,7 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
+ ['1.3.1','26 Nov 2026',['Live on sgttools.co.za','On the live site the simulated card payment and the demo banner are hidden until PayFast is switched on; customers choose EFT or pay on collection']],
  ['1.3','26 Nov 2026',['PayFast-ready checkout: add the merchant ID and key to take real card payments (sandbox first); payment notifications mark orders Paid in the database','Live staff inbox: staff connect with the staff key and see every order, quote and enquiry from the Google Sheet database on any computer; status, notes and quote prices save back to it','Search engines and link previews: page description, SGT preview image, robots.txt and sitemap','Order details (delivery, payment, quote link) now saved with every order']],
  ['1.2','26 Nov 2026',['“Add to quote” button on every product, plus “Open quote” in the header to review items, fill in details and generate the quote','Every form is auto-sorted by enquiry type (quote, product info, trade account, servicing, order status, catalogue, general)','Optional marketing opt-in on all forms (POPIA)','Staff “Website contacts” list: one row per person, enquiry types, filters, mailing-list CSV and copy opted-in emails','“Get our catalogue” form on the home page','Live-site settings: every submission can be saved to the Google Sheet database and emailed to info@sgttools.co.za']],
  ['1.1','26 Nov 2026',['Instant quote engine: WQ quote numbers, priced lines, TBC lines for trade items, 7-day validity, quotation document','Customers can accept a fully priced quote and pay','Prices are cost + 20% markup with no VAT (SGT is not VAT registered)','Downloadable PDF picture catalogue (no prices)','Staff inbox: export quotes for the SGT Hub, link a Hub quote number']],
@@ -978,7 +982,7 @@ function buildNav(){
   var top=['power','hand','accessories','safety','measuring','garden','plumbing','electrical','locks','paint'];
   $('#catnav').innerHTML='<button data-cat="">All categories</button>'+top.map(function(id){return '<button data-cat="'+id+'">'+esc(catName(id))+'</button>'}).join('');
 }
-if(payfastOn()){var db0=$('.demo-banner');if(db0)db0.parentNode.removeChild(db0)}
+if(payfastOn()||liveSite()){var db0=$('.demo-banner');if(db0)db0.parentNode.removeChild(db0)}
 try{var pfLast=sessionStorage.getItem('sgt-last');if(pfLast&&/order-done/.test(location.hash)){lastDone=JSON.parse(pfLast);lastDone.payment='card';lastDone.payfastReturn=true;sessionStorage.removeItem('sgt-last');cart=[];saveLists()}}catch(e){}
 updateCounts();
 fetch('products.json').then(function(r){return r.json()}).then(function(d){
