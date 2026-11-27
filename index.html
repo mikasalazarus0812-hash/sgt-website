@@ -18,6 +18,7 @@
 <style>
 :root{--ink:#1F3A24;--green:#2F5D3A;--green-d:#1D3A26;--green-l:#E3EEDC;--gold:#E3A92B;--gold-l:#FBEFD2;--gold-d:#5C4410;--gold-t:#7A5A0E;--paper:#F7F8F4;--line:#DDE5D8;--line2:#EAF0E6;--muted:#4B5A4D;--red:#A3261E;--red-l:#FBE4E1;--dark:#1D3A26;--hero:#E8F0E4;--circle:#CFE1C7;--tint:#F0F5EC}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
 a{color:var(--ink)}a:hover{color:var(--green-d)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -430,9 +431,9 @@ img{max-width:100%}
 <div><h4>SGT Tools &amp; Hardware</h4><span>Tools and hardware for the trade.</span><a href="#about">About us</a><a href="#contact">Contact us</a></div>
 <div><h4>Shop</h4><a href="#catalogue" data-allcats="1">Full catalogue</a><a href="catalogue.pdf" target="_blank" rel="noopener">Download catalogue (PDF)</a><a href="#cart">Cart</a><a href="#quote">Quote list</a><a href="#deals">This month’s deals</a><a href="#account">My account</a><a href="#wishlist">Wishlist</a><a href="#trade">Open a trade account</a><a href="#service">Book tool servicing</a></div>
 <div><h4>Visit &amp; call</h4><span>53 Poplar Avenue, Lenasia</span><span>072 125 2703 · 071 316 6325</span><span>069 269 0578</span><span>sales@sgttools.co.za</span><a class="wa" href="https://wa.me/27721252703" target="_blank" rel="noopener">WhatsApp us</a></div>
-<div><h4>Staff</h4><a href="#admin">Orders &amp; quotes inbox</a><a href="#contacts">Website contacts</a><span class="small">Demo: shows every order, quote and enquiry placed on this site.</span></div>
+<div id="adminFoot" hidden><h4>Staff</h4><a href="#admin">Orders &amp; quotes inbox</a><a href="#contacts">Website contacts</a><a href="#changes">Website version history</a><button class="lnk" type="button" data-sheetout="1">Staff sign out</button></div>
 </div>
-<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.4</span> – what’s new</a></div>
+<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware<span id="adminBits" hidden> · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.5</span> – what’s new</a> · Staff view</span></div>
 </footer>
 <div id="toastHost" aria-live="polite"></div>
 
@@ -455,7 +456,7 @@ var WA='27721252703';
 //           auto-sorted, and picked up by the SGT Hub. Leave '' to keep submissions in the browser only.
 // web3formsKey: emails a copy of every submission to info@sgttools.co.za.
 // payfast: fill in merchantId + merchantKey (sandbox first) to take real card payments. Empty = simulated card page.
-var SITE_CONFIG={version:'2.4',
+var SITE_CONFIG={version:'2.5',
   deals:[], // this month's specials, e.g. {code:'GHT705',price:1999,until:'2026-12-31'}
   brandLogos:{}, // e.g. {'Makita':'img/brands/makita.png'} once you have the official logo files
   relayUrl:'https://script.google.com/macros/s/AKfycbxKIXeIcRPYQZyIQLJfCwJjPjVlZG9_i0luNohdEy8KvuMv2CJ9RiNzbUPEEuxJzoge/exec',web3formsKey:'701182cc-a0f0-4a34-a8f9-eea05941fc81',
@@ -622,6 +623,13 @@ Store.loadSheet=function(){
     Store.mode='sheet';Store.note='';Store.items=d.submissions.map(fromSheet);Store.emit();return true;
   }).catch(function(){Store.note='Could not reach the website database';Store.emit();return false});
 };
+function isAdmin(){return Store.mode==='sheet'||(Store.mode==='shared'&&Store.canAdmin)}
+function updateAdminUI(){var a=isAdmin();['adminFoot','adminBits'].forEach(function(id){var el=$('#'+id);if(el)el.hidden=!a})}
+function staffGate(title){var tok=lsGet('sgt-staff-token','');var checking=tok&&Store.note&&/Loading/.test(Store.note);
+  return '<div class="wrap"><form class="card auth" id="tokForm" novalidate><span class="kick2">STAFF ONLY</span><h2>'+esc(title)+'</h2><p class="muted" style="margin:0">This page is for SGT staff. Enter the staff key to continue.</p>'+
+  (checking?'<div class="demo-note">Checking the staff key…</div>':(Store.note&&tok?'<div class="demo-note">'+esc(Store.note)+'</div>':''))+
+  '<label class="f">Staff key<input class="inp" id="tok" type="password" autocomplete="current-password"></label><button class="btn btn-dark btn-lg" type="submit">Staff sign in</button>'+
+  '<p class="small muted" style="margin:0">The key stays in this browser only. Use “Staff sign out” at the bottom of the page on shared computers.</p></form></div>'}
 Store.init=function(){
   Store.loadSheet();
   if(!window.claude||!window.claude.use)return;
@@ -1159,6 +1167,7 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
+ ['2.5','27 Nov 2026',['Staff-only footer: the Staff links, website version, version history and VAT note at the bottom are hidden from customers and only show after a staff sign-in with the staff key (sgttools.co.za/#admin)','Orders inbox, website contacts and version history pages need the staff key']],
  ['2.4','27 Nov 2026',['Works on every screen size: phones, tablets, laptops and large monitors – checked page by page with no sideways scrolling','Phones: hero pictures now show (under the headline), products in two columns, bigger buttons and tap areas, text boxes no longer zoom in on iPhone, account menu scrolls sideways, order summary no longer sticks over the form','Tablets: hero text and picture side by side']],
  ['2.3.2','27 Nov 2026',['“Add to quote” buttons are light green, turning dark green when you hover over or press them']],
  ['2.3.1','27 Nov 2026',['Brand tiles on the home page are pictures only – clicking them no longer opens WhatsApp']],
@@ -1176,6 +1185,7 @@ var CHANGES=[
  ['1.0','26 Nov 2026',['Working site with 5,373 products in 14 categories, search, filters, sorting and pages','Product pages, cart, quote list, checkout with simulated card / EFT / pay on collection','Contact, trade account and tool servicing forms','Staff orders & quotes inbox with status, notes, quote pricing and WhatsApp replies']]
 ];
 V.changes=function(){
+  if(!isAdmin())return staffGate('Website version history');
   return '<div class="wrap" style="padding:28px 20px 64px;max-width:900px"><span class="kick2">VERSION '+esc(SITE_CONFIG.version)+'</span><h1 style="margin:6px 0 20px">What’s new</h1>'+
   CHANGES.map(function(v){return '<div class="card panel" style="margin-bottom:14px"><div class="tot"><h3 style="font-size:20px">Version '+esc(v[0])+'</h3><span class="small muted">'+esc(v[1])+'</span></div><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">'+v[2].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
 };
@@ -1201,6 +1211,7 @@ function contactList(){
 }
 function csvCell(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 V.contacts=function(){
+  if(!isAdmin())return staffGate('Website contacts');
   var all=contactList();
   var list=all.filter(function(c){if(AS.ccat&&c.types.indexOf(AS.ccat)<0)return false;if(AS.consent&&!c.consent)return false;return true});
   var counts={};Store.items.forEach(function(r){var k=r.category||categorise(r);counts[k]=(counts[k]||0)+1});
@@ -1219,6 +1230,7 @@ function statusFor(r){return r.type==='order'?STATUSES.order:r.type==='quote'?ST
 function stBadge(s){var c={'New':'b-buy','Paid':'b-quote','Completed':'b-quote','Accepted':'b-quote','Done':'b-quote','Quoted':'b-quote','Cancelled':'b-red','Declined':'b-red'}[s]||'b-grey';return '<span class="badge '+c+'">'+esc(s)+'</span>'}
 var TYPE_LBL={order:'Order',quote:'Quote',contact:'Enquiry',trade:'Trade account',service:'Service booking'};
 V.admin=function(){
+  if(!isAdmin())return staffGate('Orders & quotes inbox');
   var items=Store.items.slice().sort(function(a,b){return (b.createdAt||'').localeCompare(a.createdAt||'')});
   var counts={all:items.length,order:0,quote:0,other:0,newc:0};
   items.forEach(function(r){if(r.type==='order')counts.order++;else if(r.type==='quote')counts.quote++;else counts.other++;if(r.status==='New')counts.newc++});
@@ -1316,7 +1328,8 @@ function render(){
 }
 window.addEventListener('hashchange',render);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenus()});
-Store.subs.push(function(){if(current==='admin'||current==='contacts'){render.keepScroll=true;var a=document.activeElement&&document.activeElement.id;render();if(a&&$('#'+a)){$('#'+a).focus()}}});
+Store.subs.push(updateAdminUI);
+Store.subs.push(function(){if(current==='admin'||current==='contacts'||current==='changes'){render.keepScroll=true;var a=document.activeElement&&document.activeElement.id;render();if(a&&$('#'+a)){$('#'+a).focus()}}});
 function rerender(){render.keepScroll=true;render()}
 
 // ---------- events ----------
@@ -1378,7 +1391,7 @@ document.addEventListener('click',function(e){
   if(d.cancelpay){pending=null;navigate('checkout');return}
   if(d.atab){AS.tab=d.atab;AS.sel=null;rerender();return}
   if(d.sheetload){Store.loadSheet();return}
-  if(d.sheetout){lsSet('sgt-staff-token','');Store.mode='local';Store.items=lsGet('sgt-requests',[]);rerender();return}
+  if(d.sheetout){lsSet('sgt-staff-token','');Store.mode='local';Store.items=[];Store.note='';updateAdminUI();toast('Staff signed out');if(/^(admin|contacts|changes)$/.test(current))rerender();return}
   if(d.ccat){AS.ccat=AS.ccat===d.ccat?'':d.ccat;rerender();return}
   if(d.mlist){var ml=contactList().filter(function(c){return c.consent&&c.email&&(!AS.ccat||c.types.indexOf(AS.ccat)>=0)});if(!ml.length){toast('Nobody has agreed to marketing yet');return}
     saveFile('sgt-mailing-list'+(AS.ccat?'-'+AS.ccat.toLowerCase().replace(/\W+/g,'-'):'')+'.csv',['First name,Last name,Company,Email,Phone,Enquiry types,Last seen'].concat(ml.map(function(c){return [c.first,c.last,c.company,c.email,c.phone,c.types.join('; '),c.last_seen].map(csvCell).join(',')})).join('\n'));return}
@@ -1465,7 +1478,7 @@ document.addEventListener('submit',function(e){
     var rec={ref:ref('WQ'),type:'quote',status:pq.tbc||!pq.items.length?'New':'Instant quote issued',createdAt:now.toISOString(),validUntil:addDays(now,QUOTE_VALID_DAYS).toISOString(),customer:c2,notes:notes,account:$('#qacct').value.trim(),
       items:pq.items,subtotal:pq.subtotal,quoteTotal:pq.subtotal,hub:{status:'Waiting for Hub import'}};
     submitReq(rec,function(){quote=[];saveLists()});return}
-  if(f.id==='tokForm'){lsSet('sgt-staff-token',$('#tok').value.trim());Store.loadSheet().then(function(ok){toast(ok?'Connected':'Could not connect – check the staff key')});return}
+  if(f.id==='tokForm'){var tk=$('#tok').value.trim();if(!tk){toast('Enter the staff key');return}lsSet('sgt-staff-token',tk);Store.loadSheet().then(function(ok){if(!ok)lsSet('sgt-staff-token','');updateAdminUI();rerender();toast(ok?'Staff signed in':'That staff key was not accepted')});return}
   if(f.id==='cgForm'){var cc=readCust('cg');if(!cc){toast('Please check the highlighted fields');return}
     submitReq({ref:ref('SGT-C'),type:'catalogue',status:'New',createdAt:nowIso(),customer:cc,message:'Catalogue request from the home page'});return}
   if(f.id==='ctForm'||f.id==='trForm'||f.id==='svForm'){
