@@ -29,7 +29,8 @@ h1{font-size:clamp(36px,5vw,56px)}h2{font-size:clamp(28px,3.5vw,42px)}h3{margin:
 .btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green-d);color:#fff}
 .btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#000;color:#fff}
 .btn-line{background:#fff;border-color:var(--ink);color:var(--ink)}.btn-line:hover{background:var(--paper)}
-.btn-gline{background:#fff;border-color:var(--green);color:var(--green-d)}
+.btn-gline{background:#DCEBD5;border-color:#B9D0AE;color:var(--green-d)}
+.btn-gline:hover,.btn-gline:active,.btn-gline:focus-visible,.btn-gline.on{background:var(--green);border-color:var(--green);color:#fff}
 .btn-sm{min-height:36px;padding:6px 12px;font-size:13px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .link{background:none;border:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-weight:600}
@@ -252,8 +253,7 @@ header.site{background:var(--green);border-bottom:none;position:sticky;top:0;z-i
 .brands .wrap{padding-top:22px;padding-bottom:22px}
 .blbl{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted);margin-bottom:12px}
 .btiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
-.btile{height:56px;border:1px solid var(--line);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;letter-spacing:.02em;color:var(--ink);text-transform:uppercase;padding:6px;white-space:nowrap;overflow:hidden}
-.btile:hover{border-color:var(--green);background:var(--tint)}
+.btile{height:56px;border:1px solid var(--line);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:default;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;letter-spacing:.02em;color:var(--ink);text-transform:uppercase;padding:6px;white-space:nowrap;overflow:hidden}
 .btile img{max-height:36px;max-width:90%}
 .kick2{color:var(--green)}
 .cat-tile .ph{background:var(--tint)}
@@ -347,7 +347,7 @@ footer.site .wa{display:inline-flex;align-items:center;gap:8px}
 <div><h4>Visit &amp; call</h4><span>53 Poplar Avenue, Lenasia</span><span>072 125 2703 · 071 316 6325</span><span>069 269 0578</span><span>sales@sgttools.co.za</span><a class="wa" href="https://wa.me/27721252703" target="_blank" rel="noopener">WhatsApp us</a></div>
 <div><h4>Staff</h4><a href="#admin">Orders &amp; quotes inbox</a><a href="#contacts">Website contacts</a><span class="small">Demo: shows every order, quote and enquiry placed on this site.</span></div>
 </div>
-<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.2.1</span> – what’s new</a></div>
+<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.3.2</span> – what’s new</a></div>
 </footer>
 <div id="toastHost" aria-live="polite"></div>
 
@@ -370,7 +370,7 @@ var WA='27721252703';
 //           auto-sorted, and picked up by the SGT Hub. Leave '' to keep submissions in the browser only.
 // web3formsKey: emails a copy of every submission to info@sgttools.co.za.
 // payfast: fill in merchantId + merchantKey (sandbox first) to take real card payments. Empty = simulated card page.
-var SITE_CONFIG={version:'2.2.1',
+var SITE_CONFIG={version:'2.3.2',
   deals:[], // this month's specials, e.g. {code:'GHT705',price:1999,until:'2026-12-31'}
   brandLogos:{}, // e.g. {'Makita':'img/brands/makita.png'} once you have the official logo files
   relayUrl:'https://script.google.com/macros/s/AKfycbxKIXeIcRPYQZyIQLJfCwJjPjVlZG9_i0luNohdEy8KvuMv2CJ9RiNzbUPEEuxJzoge/exec',web3formsKey:'701182cc-a0f0-4a34-a8f9-eea05941fc81',
@@ -797,7 +797,7 @@ V.home=function(){
    '</div></section>'+
    '<div class="strip"><div class="wrap"><span>'+n+'+ products in stock</span><span>Same-day trade quotes</span><span>Collect in store or delivery</span><span>On-site tool servicing</span></div></div>'+
    '<section class="brands" aria-label="Brands we supply"><div class="wrap"><div class="blbl">BRANDS WE SUPPLY · AND ANYTHING ELSE WE CAN SOURCE</div><div class="btiles">'+
-   BRANDS.map(function(b){return '<button class="btile" data-brandq="'+esc(b)+'" title="'+esc(b)+'"'+(b.length>9?' style="font-size:15px"':'')+'>'+(logos[b]?'<img src="'+esc(logos[b])+'" alt="'+esc(b)+'">':esc(b))+'</button>'}).join('')+'</div></div></section>'+
+   BRANDS.map(function(b){return '<div class="btile"'+(b.length>9?' style="font-size:15px"':'')+'>'+(logos[b]?'<img src="'+esc(logos[b])+'" alt="'+esc(b)+'">':'<span>'+esc(b)+'</span>')+'</div>'}).join('')+'</div></div></section>'+
    '<section class="blk"><div class="wrap"><div class="shead"><div><span class="kick2">OUR RANGE</span><h2 style="margin-top:6px">Shop by category</h2></div><span style="display:flex;gap:16px;flex-wrap:wrap"><a class="link" href="catalogue.pdf" target="_blank" rel="noopener">Download PDF catalogue</a><button class="link" data-go="catalogue">View all products</button></span></div>'+
    '<div class="grid-p">'+cats.map(function(c){var p=DATA.byCode[CAT_IMG[c.id]];return '<button class="cat-tile" data-cat="'+esc(c.id)+'"><div class="ph">'+(p?imgTag(p):imgTag(null))+'</div><div class="bd"><span class="disp" style="font-size:24px">'+esc(c.name)+'</span><span class="small muted">'+c.count.toLocaleString('en-ZA')+' products</span></div></button>'}).join('')+'</div></div></section>'+
    '<section class="blk deals"><div class="wrap"><div class="shead"><div><span class="kick2">'+(dl.real?'SPECIALS':'POPULAR NOW')+'</span><h2 style="margin-top:6px">'+(dl.real?'This month’s deals':'Popular this month')+'</h2></div><div style="display:flex;gap:8px;align-items:center"><button class="carbtn" data-car="-1" aria-label="Scroll left">‹</button><button class="carbtn" data-car="1" aria-label="Scroll right">›</button><a class="vmore" href="#deals">View more</a></div></div>'+
@@ -982,7 +982,7 @@ function quoteDoc(q,opts){
   (q.account?'<div><strong>Account number</strong><br>'+esc(q.account)+'</div>':'')+(q.hub&&q.hub.quoteNumber?'<div><strong>SGT Hub quote</strong><br>'+esc(q.hub.quoteNumber)+'</div>':'')+'</div>'+
   (q.items.length?'<div class="tblwrap"><table class="it"><thead><tr><th>Item</th><th>Product code</th><th>Description</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+
   (q.notes?'<div class="small"><strong>Your notes:</strong> '+esc(q.notes)+'</div>':'')+
-  '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><div class="small muted">Subtotal '+money(total)+' · VAT not charged (SGT is not VAT registered)</div><div class="disp" style="font-size:30px">TOTAL DUE '+money(total)+(tbc?' <span style="font-size:18px;color:var(--gold-t)">+ '+tbc+' item'+(tbc>1?'s':'')+' TBC</span>':'')+'</div></div>'+
+  '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><div class="disp" style="font-size:30px">TOTAL DUE '+money(total)+(tbc?' <span style="font-size:18px;color:var(--gold-t)">+ '+tbc+' item'+(tbc>1?'s':'')+' TBC</span>':'')+'</div></div>'+
   '<div class="small muted" style="border-top:1px solid var(--line2);padding-top:12px">Prices valid until '+esc(new Date(q.validUntil).toLocaleDateString('en-ZA'))+' and subject to stock. Email proof of payment to sales@sgttools.co.za / info@sgttools.co.za. EFT banking details: [SGT BANK DETAILS].</div></div>';
 }
 V.quote=function(){
@@ -1004,7 +1004,7 @@ V['quote-done']=function(){
     return '<div class="wrap" style="max-width:980px;padding-top:28px;padding-bottom:64px;display:flex;flex-direction:column;gap:18px">'+
     quoteDoc(o)+
     '<div class="card panel noprint" style="border-left:5px solid var(--green)"><h2>'+(tbc||!o.items.length?'Quote registered – final prices to follow':'Your instant quote is ready')+'</h2><p style="margin:0" class="muted">Reference <strong style="color:var(--ink)">'+esc(o.ref)+'</strong>. It has been registered in the SGT system for our sales team'+(tbc?', who will confirm the remaining prices by WhatsApp or email':'')+'.'+(o.savedWhere==='local'?' (Demo: saved in this browser.)':'')+'</p>'+
-    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(o.items.length&&!tbc?'<button class="btn btn-gold" data-acceptq="1">Accept quote &amp; pay</button>':'')+''+qShareBtns(o)+'<button class="btn btn-line" data-copyq="1">Copy quote</button>'+(signedIn()?'<a class="btn btn-line" href="#account" data-acctab="quotes">My quotes</a>':'')+'<a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Hi SGT, about my quote '+o.ref)+'">Ask about this quote</a><button class="btn btn-line" data-go="catalogue">Continue shopping</button></div></div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(o.items.length&&!tbc?'<button class="btn btn-gold" data-acceptq="1">Accept quote &amp; pay</button>':'')+''+qShareBtns(o)+''+(signedIn()?'<a class="btn btn-line" href="#account" data-acctab="quotes">My quotes</a>':'')+'<a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Hi SGT, about my quote '+o.ref)+'">Ask about this quote</a><button class="btn btn-line" data-go="catalogue">Continue shopping</button></div></div>'+
     '</div>';
   }
   return '<div class="wrap"><div class="card done"><div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#33522A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></div>'+
@@ -1012,17 +1012,49 @@ V['quote-done']=function(){
   (o.savedWhere==='local'?'<p class="small muted" style="margin:0">Saved in this browser (demo).</p>':'')+
   '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" data-go="catalogue">Continue shopping</button><a class="btn btn-line" href="#home">Back to home</a></div></div></div>';
 };
-function quoteText(q){var tot=0,tbc=0;var lines=q.items.map(function(i,ix){var u=quoteUnit(q,ix);if(u==null){tbc++;return i.qty+' x '+i.name+' ('+i.code+'): price to follow'}tot+=u*i.qty;return i.qty+' x '+i.name+' ('+i.code+'): '+money(u)+' each = '+money(u*i.qty)});
-  return 'SGT Tools & Hardware – Quotation '+q.ref+(q.hub&&q.hub.quoteNumber?' (SGT '+q.hub.quoteNumber+')':'')+(q.validUntil?'\nValid until '+new Date(q.validUntil).toLocaleDateString('en-ZA'):'')+'\n\n'+lines.join('\n')+'\n\nTOTAL DUE: '+money(tot)+(tbc?' (+ '+tbc+' item(s) to be priced)':'')+' – no VAT charged\n\nAccept online: https://sgttools.co.za/#account\nSGT Tools & Hardware · 53 Poplar Avenue, Lenasia · WhatsApp 072 125 2703 · sales@sgttools.co.za'}
-function quoteActions(q){var ready=quoteReady(q)||(q===lastDone&&q.items.length&&q.items.every(function(i){return i.unit!=null})&&!/Accepted/.test(q.status||''));
-  var acc=/Accepted/.test(q.status||'');
-  return '<div class="card panel qacts noprint" style="border-top:5px solid var(--gold);margin-top:14px"><div class="tot" style="flex-wrap:wrap;align-items:center"><div><h3 style="font-size:20px">'+(acc?'Quote accepted':ready?'Happy with this quote?':'Final prices to follow')+'</h3><p class="small muted" style="margin:4px 0 0">'+
-   (acc?'Thank you – we are preparing your order. Questions? WhatsApp us.':ready?'Accept it online and pay by EFT or on collection. Prices are held until the valid-until date.':'Our sales team is pricing the remaining items. We will email you, and it will show as ready in your account.')+'</p></div>'+
-   (ready&&!acc?'<button class="btn btn-gold btn-lg" data-qact="accept" data-ref="'+esc(q.ref)+'">Accept quote &amp; pay</button>':'')+'</div>'+
-   '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line btn-sm" data-qact="email" data-ref="'+esc(q.ref)+'">✉ Email me this quote</button><button class="btn btn-line btn-sm" data-qact="wa" data-ref="'+esc(q.ref)+'">'+ICON.wa.replace('fill="#fff"','fill="#25D366"').replace('width="20" height="20"','width="16" height="16"')+' Send on WhatsApp</button>'+
-   '<a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Hi SGT, about my quote '+q.ref)+'">Ask SGT about it</a><button class="btn btn-line btn-sm" data-qact="print">Print / save PDF</button>'+
-   (signedIn()||q!==lastDone?'':'<a class="btn btn-line btn-sm" href="#signin" data-auth="register">Save to an account</a>')+'</div></div>'}
-function qShareBtns(q){return '<button class="btn btn-line" data-qact="email" data-ref="'+esc(q.ref)+'">✉ Email me this quote</button><button class="btn btn-line" data-qact="wa" data-ref="'+esc(q.ref)+'">'+ICON.wa.replace('fill="#fff"','fill="#25D366"').replace('width="20" height="20"','width="16" height="16"')+' Send on WhatsApp</button><button class="btn btn-line" data-qact="print">Print / save PDF</button>'}
+// ---- quotations are only ever shared as a PDF document
+var PDFLIB=null;
+function loadScript(src){return new Promise(function(res,rej){var el=document.createElement('script');el.src=src;el.onload=res;el.onerror=function(){rej(new Error('Could not load '+src))};document.head.appendChild(el)})}
+function pdfLib(){if(!PDFLIB)PDFLIB=loadScript('js/jspdf.umd.min.js').then(function(){return loadScript('js/jspdf.plugin.autotable.min.js')}).then(function(){
+  return new Promise(function(res){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);res({logo:c.toDataURL('image/png'),w:im.naturalWidth,h:im.naturalHeight})};im.onerror=function(){res(null)};im.src='logo.png'})});
+  PDFLIB.catch(function(){PDFLIB=null});return PDFLIB}
+function pdfTxt(v){return String(v==null?'':v).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/·/g,'-').replace(/[^\x20-\x7E -ÿ\n]/g,'')}
+function pdfDate(d){try{return new Date(d).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+function quotePdf(q){return pdfLib().then(function(L){
+  var J=window.jspdf.jsPDF,doc=new J({unit:'mm',format:'a4'}),W=210,M=14,c=q.customer||{},G=[47,93,58],INK=[31,58,36],MUT=[90,104,92];
+  if(L&&L.logo){var lh=17,lw=lh*L.w/L.h;doc.addImage(L.logo,'PNG',M,12,lw,lh)}
+  doc.setFont('helvetica','bold');doc.setTextColor.apply(doc,INK);doc.setFontSize(22);doc.text('QUOTATION',W-M,20,{align:'right'});
+  doc.setFontSize(11);doc.text(pdfTxt(q.ref),W-M,27,{align:'right'});
+  if(q.hub&&q.hub.quoteNumber){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('SGT quote '+pdfTxt(q.hub.quoteNumber),W-M,32,{align:'right'})}
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor.apply(doc,MUT);
+  doc.text('SGT Tools & Hardware (Pty) Ltd  |  53 Poplar Avenue, Lenasia  |  072 125 2703  |  sales@sgttools.co.za  |  sgttools.co.za',M,37);
+  doc.setDrawColor(221,229,216);doc.setFillColor(240,245,236);doc.roundedRect(M,41,W-2*M,30,2,2,'F');
+  var col=function(x,title,lines){doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor.apply(doc,MUT);doc.text(title.toUpperCase(),x,48);
+    doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor.apply(doc,INK);lines.filter(Boolean).slice(0,4).forEach(function(t,k){doc.text(doc.splitTextToSize(pdfTxt(t),56)[0],x,54+k*5)})};
+  col(M+4,'Customer',[c.company||c.name,c.company?c.name:'',c.address]);
+  col(M+66,'Contact',[c.name,c.phone,c.email]);
+  col(M+128,'Quote details',['Date: '+pdfDate(q.createdAt),q.validUntil?'Valid until: '+pdfDate(q.validUntil):'',q.account?'Account: '+q.account:'']);
+  var total=0,tbc=0,body=q.items.map(function(i,ix){var u=quoteUnit(q,ix);if(u==null)tbc++;else total+=u*i.qty;
+    return [String(ix+1),pdfTxt(i.code),pdfTxt(i.name),String(i.qty),u!=null?money(u):'TBC',u!=null?money(u*i.qty):'TBC']});
+  doc.autoTable({startY:77,margin:{left:M,right:M},head:[['#','Product code','Description',{content:'Qty',styles:{halign:'right'}},{content:'Price',styles:{halign:'right'}},{content:'Total',styles:{halign:'right'}}]],body:body.length?body:[['','','Items as described in your notes','','','']],
+    theme:'grid',styles:{font:'helvetica',fontSize:9,cellPadding:2.4,textColor:INK,lineColor:[221,229,216],lineWidth:0.2},
+    headStyles:{fillColor:G,textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[247,248,244]},
+    columnStyles:{0:{cellWidth:9},1:{cellWidth:32},3:{cellWidth:13,halign:'right'},4:{cellWidth:26,halign:'right'},5:{cellWidth:28,halign:'right'}}});
+  var y=doc.lastAutoTable.finalY+10;if(y>250){doc.addPage();y=24}
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor.apply(doc,INK);doc.text('TOTAL DUE  '+money(total),W-M,y,{align:'right'});
+  if(tbc){doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(122,90,14);doc.text('+ '+tbc+' item'+(tbc>1?'s':'')+' to be priced by our sales team',W-M,y+6,{align:'right'})}
+  y+=tbc?14:10;
+  if(q.notes){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor.apply(doc,INK);doc.text('Your notes',M,y);doc.setFont('helvetica','normal');var nl=doc.splitTextToSize(pdfTxt(q.notes),W-2*M);doc.text(nl,M,y+5);y+=8+nl.length*4.2}
+  doc.setDrawColor(221,229,216);doc.line(M,y,W-M,y);y+=6;doc.setFontSize(8.5);doc.setTextColor.apply(doc,MUT);doc.setFont('helvetica','normal');
+  var terms=doc.splitTextToSize(pdfTxt((q.validUntil?'Prices valid until '+pdfDate(q.validUntil)+' and subject to stock. ':'Prices subject to stock. ')+'Accept this quote online: sign in at sgttools.co.za with your email address. Email proof of payment to sales@sgttools.co.za / info@sgttools.co.za. EFT banking details: [SGT BANK DETAILS].'),W-2*M);
+  doc.text(terms,M,y);
+  var pages=doc.getNumberOfPages();for(var p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor.apply(doc,MUT);doc.text('SGT Tools & Hardware  |  sgttools.co.za  |  Quotation '+pdfTxt(q.ref)+'  |  Page '+p+' of '+pages,W/2,289,{align:'center'})}
+  return {blob:doc.output('blob'),name:'SGT-Quotation-'+q.ref+'.pdf'};
+})}
+function saveBlob(blob,name){var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},2000)}
+
+function qShareBtns(q){return '<button class="btn btn-line" data-qact="email" data-ref="'+esc(q.ref)+'">✉ Email me this quote</button><button class="btn btn-line" data-qact="wa" data-ref="'+esc(q.ref)+'">'+ICON.wa.replace('fill="#fff"','fill="#25D366"').replace('width="20" height="20"','width="16" height="16"')+' Send on WhatsApp</button><button class="btn btn-line" data-qact="pdf" data-ref="'+esc(q.ref)+'">⬇ Download PDF</button>'}
+function waAttach(q,name){toast('PDF saved to your Downloads – attach '+name+' in WhatsApp');setTimeout(function(){window.open('https://wa.me/?text='+encodeURIComponent('SGT Tools & Hardware quotation '+q.ref+' (PDF attached)'),'_blank','noopener')},700)}
 function findQuote(ref){if(lastDone&&lastDone.ref===ref)return lastDone;return (Auth.me||[]).filter(function(x){return x.ref===ref})[0]||null}
 // Payload the SGT Hub imports (pages/Website_Quotes.py). Keep in step with components/website_quotes.py
 function subPayload(r){var p=hubPayload(r);p.subject=r.subject||'';p.message=r.message||r.notes||'';p.marketing_consent=!!r.marketing_consent;if(r.type==='order'){p.totals={subtotal:r.subtotal,vat:0,total:r.total};p.delivery=r.delivery;p.payment=r.payment;p.pay_ref=r.payRef||'';p.from_quote=r.fromQuote||''}return {ref:r.ref,received:r.createdAt,category:r.category||categorise(r),payload:p}}
@@ -1042,6 +1074,9 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
+ ['2.3.2','27 Nov 2026',['“Add to quote” buttons are light green, turning dark green when you hover over or press them']],
+ ['2.3.1','27 Nov 2026',['Brand tiles on the home page are pictures only – clicking them no longer opens WhatsApp']],
+ ['2.3','27 Nov 2026',['Quotes are only shared as a PDF document: “Download PDF” saves the quote as a PDF; “Send on WhatsApp” makes the PDF and shares it (on phones it attaches straight into WhatsApp; on computers it saves the PDF and opens WhatsApp to attach it); “Email me this quote” emails the PDF','“Copy quote” removed; the “VAT not charged” line removed from quotes']],
  ['2.2.1','27 Nov 2026',['Hero slideshow always changes on its own every 5.5 seconds (no longer pauses when the mouse is over it, or when the computer has animations turned off); the dots still work and the slideshow carries on after a click']],
  ['2.2','27 Nov 2026',['Home page hero is now a slideshow: 4 sharp tool pictures with their own headline and button (everything for the trade, measuring tools, hand tools, workshop & garage) that fade smoothly every 6 seconds; dots to switch; pauses on hover','Search bar removed from the hero – the search bar at the top stays']],
  ['2.1.1','27 Nov 2026',['Quote page: the quotation shows first, with the “Your instant quote is ready” box (Accept, Email, WhatsApp, Print, Copy, Ask, Continue) underneath it; the separate “Happy with this quote?” box is removed']],
@@ -1185,6 +1220,7 @@ function render(){
   hydrate();
   if(signedIn()){var pe=profile().email;$$('#app form:not(#authForm) input[type=email]').forEach(function(el){if(pe){el.value=pe;el.readOnly=true;el.title='Signed in as '+pe}})}
   clearInterval(Hero.timer);if(h==='home')heroStart();
+  if(h==='quote-done'||h==='account')pdfLib().catch(function(){});
   if(h==='signin'){var fe=$('#otp')||$('#aemail');if(fe&&!('ontouchstart' in window))fe.focus()}
   if(h==='catalogue'){var s=$('#sort');if(s)s.value=CS.sort}
   if(h!=='catalogue'&&h.indexOf('product-')!==0)$('#q').value=CS.q&&h==='catalogue'?CS.q:$('#q').value;
@@ -1206,16 +1242,17 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('button,a');if(!t)return;
   var d=t.dataset;
   if(t.closest('#pmenu')||t.closest('#cmenu'))closeMenus();
-  if(d.qact){var qq=findQuote(d.ref);
-    if(d.qact==='print'){window.print();return}
-    if(!qq)return;
+  if(d.qact){var qq=findQuote(d.ref);if(!qq)return;var lbl=t.innerHTML,busy=function(m){t.disabled=true;t.textContent=m},done=function(){t.disabled=false;t.innerHTML=lbl};
     if(d.qact==='accept'){if(qq===lastDone){acceptQuote();return}var acb=$('[data-accacc="'+qq.ref+'"]');if(acb)acb.click();return}
-    if(d.qact==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(quoteText(qq)),'_blank','noopener');return}
-    if(d.qact==='email'){var em=(qq.customer&&qq.customer.email)||profile().email;if(!em){toast('No email on this quote');return}t.disabled=true;t.textContent='Sending…';
-      api('email_quote',{ref:qq.ref,email:em}).then(function(r){t.disabled=false;t.textContent='✉ Email me this quote';
-        if(r&&r.ok&&!r.demo){toast('Quote emailed to '+em);return}
-        if(r&&r.ok&&r.demo){location.href='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent('SGT quotation '+qq.ref)+'&body='+encodeURIComponent(quoteText(qq));return}
-        toast((r&&r.error)||'Could not email the quote')}).catch(function(){t.disabled=false;t.textContent='✉ Email me this quote';location.href='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent('SGT quotation '+qq.ref)+'&body='+encodeURIComponent(quoteText(qq))});return}
+    if(d.qact==='pdf'){busy('Preparing PDF…');quotePdf(qq).then(function(f){saveBlob(f.blob,f.name);done();toast('Saved '+f.name)}).catch(function(){done();toast('The PDF could not be created. Please try again.')});return}
+    if(d.qact==='wa'){busy('Preparing PDF…');quotePdf(qq).then(function(f){done();var file;try{file=new File([f.blob],f.name,{type:'application/pdf'})}catch(e){}
+        if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'SGT quotation '+qq.ref}).catch(function(err){if(err&&err.name!=='AbortError'){saveBlob(f.blob,f.name);waAttach(qq,f.name)}});return}
+        saveBlob(f.blob,f.name);waAttach(qq,f.name)}).catch(function(){done();toast('The PDF could not be created. Please try again.')});return}
+    if(d.qact==='email'){var em=(qq.customer&&qq.customer.email)||profile().email;if(!em){toast('No email on this quote');return}busy('Sending…');
+      api('email_quote',{ref:qq.ref,email:em}).then(function(r){done();
+        if(r&&r.ok&&!r.demo){toast('Quote PDF emailed to '+em);return}
+        if(r&&r.ok&&r.demo){quotePdf(qq).then(function(f){saveBlob(f.blob,f.name);toast('Preview mode: emails are sent on the live site. The PDF was downloaded instead.')});return}
+        toast((r&&r.error)||'Could not email the quote')}).catch(function(){done();toast('Could not reach our server. Please try again, or use Download PDF.')});return}
     return}
   if(d.hslide!=null){heroGo(+d.hslide);var keep=Hero.i;heroStart();heroGo(keep);return}
   if(d.wish){e.preventDefault();toggleWish(d.wish);return}
@@ -1263,7 +1300,6 @@ document.addEventListener('click',function(e){
   if(d.sel){AS.sel=d.sel;rerender();return}
   if(d.asave){adminSave(d.asave);return}
   if(d.acceptq){acceptQuote();return}
-  if(d.copyq){copyText(quoteText(lastDone),'Quote copied');return}
   if(d.hubexp||d.hubcopy){var hr=Store.items.filter(function(x){return x.id===(d.hubexp||d.hubcopy)})[0];if(!hr)return;var js=JSON.stringify({sgt_web_quotes:[hubPayload(hr)]},null,2);if(d.hubexp)saveFile(hr.ref+'.sgtquote.json',js);else copyText(js,'Hub data copied');return}
   if(d.hubexpall){var pend=Store.items.filter(function(x){return x.type==='quote'&&!(x.hub&&x.hub.status==='Registered')});if(!pend.length){toast('No quotes waiting for the Hub');return}saveFile('website-quotes-'+new Date().toISOString().slice(0,10)+'.sgtquote.json',JSON.stringify({sgt_web_quotes:pend.map(hubPayload)},null,2));return}
   if(d.hubreg){var qn=($('#hubQ').value||'').trim();if(!/^Q\d{3,}$/i.test(qn)){toast('Enter the Hub quote number, e.g. Q0038');return}var rr=Store.items.filter(function(x){return x.id===d.hubreg})[0];Store.update(d.hubreg,{hub:{status:'Registered',quoteNumber:qn.toUpperCase(),at:nowIso()},history:(rr.history||[]).concat([{at:nowIso(),what:'Registered in SGT Hub as '+qn.toUpperCase()}])}).then(function(){toast('Linked to Hub quote '+qn.toUpperCase())});return}
