@@ -169,7 +169,7 @@ footer.site .lnk{background:none;border:none;padding:0;text-align:left;cursor:po
 .btn-dark{background:var(--dark)}.btn-dark:hover{background:#12261A}
 .btn-green:hover{background:var(--dark)}
 .btn-lg{min-height:52px;padding:14px 24px;font-size:15.5px}
-header.site{background:var(--green);border-bottom:none;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(29,58,38,.18)}
+header.site{background:#fff;border-bottom:none;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(29,58,38,.18)}
 .bar1 .hrow{display:flex;gap:14px 22px;align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:nowrap}
 .logo{flex:none}
 .lchip{display:flex;align-items:center;gap:10px;background:#fff;border-radius:8px;padding:6px 12px 6px 8px}
@@ -183,8 +183,9 @@ header.site{background:var(--green);border-bottom:none;position:sticky;top:0;z-i
 .search button{flex:none;width:56px;border:none;background:var(--gold);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .search button:hover{background:#D49A1E}
 .hic{display:flex;gap:4px;align-items:center;flex:none}
-.hi{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;text-decoration:none;background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;min-width:54px;white-space:nowrap}
-.hi:hover,.hi[aria-expanded=true]{background:rgba(255,255,255,.12);color:#fff}
+.hi{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);text-decoration:none;background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;min-width:54px;white-space:nowrap}
+.hi:hover,.hi[aria-expanded=true]{background:var(--tint);color:var(--green)}
+.bar1{background:#fff;border-bottom:1px solid var(--line)}
 .hi svg{width:24px;height:24px}
 .hi span{max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .bdg{position:absolute;top:0;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--gold);color:var(--ink);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
@@ -216,7 +217,7 @@ header.site{background:var(--green);border-bottom:none;position:sticky;top:0;z-i
 .cmenu button{display:flex;justify-content:space-between;background:none;border:none;padding:9px 10px;border-radius:6px;cursor:pointer;font-size:14px;text-align:left;color:var(--ink)}
 .cmenu button:hover{background:var(--tint)}
 /* hero */
-.hero{background:#fff;color:var(--ink);overflow:hidden}
+.hero{background:var(--hero);color:var(--ink);overflow:hidden}
 .hgrid{display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding-top:44px;padding-bottom:44px}
 .hcopy{flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px}
 .hpill{align-self:flex-start;background:#fff;border:1px solid var(--circle);color:var(--green);font-size:12px;font-weight:700;letter-spacing:.08em;border-radius:20px;padding:6px 12px}
@@ -433,7 +434,7 @@ img{max-width:100%}
 <div><h4>Visit &amp; call</h4><span>53 Poplar Avenue, Lenasia</span><span>072 125 2703 · 071 316 6325</span><span>069 269 0578</span><span>sales@sgttools.co.za</span><a class="wa" href="https://wa.me/27721252703" target="_blank" rel="noopener">WhatsApp us</a></div>
 <div id="adminFoot" hidden><h4>Staff</h4><a href="#admin">Orders &amp; quotes inbox</a><a href="#contacts">Website contacts</a><a href="#changes">Website version history</a><button class="lnk" type="button" data-sheetout="1">Staff sign out</button></div>
 </div>
-<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware<span id="adminBits" hidden> · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.5.1</span> – what’s new</a> · Staff view</span></div>
+<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware<span id="adminBits" hidden> · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.5.2</span> – what’s new</a> · Staff view</span></div>
 </footer>
 <div id="toastHost" aria-live="polite"></div>
 
@@ -456,7 +457,7 @@ var WA='27721252703';
 //           auto-sorted, and picked up by the SGT Hub. Leave '' to keep submissions in the browser only.
 // web3formsKey: emails a copy of every submission to info@sgttools.co.za.
 // payfast: fill in merchantId + merchantKey (sandbox first) to take real card payments. Empty = simulated card page.
-var SITE_CONFIG={version:'2.5.1',
+var SITE_CONFIG={version:'2.5.2',
   deals:[], // this month's specials, e.g. {code:'GHT705',price:1999,until:'2026-12-31'}
   brandLogos:{}, // e.g. {'Makita':'img/brands/makita.png'} once you have the official logo files
   relayUrl:'https://script.google.com/macros/s/AKfycbxKIXeIcRPYQZyIQLJfCwJjPjVlZG9_i0luNohdEy8KvuMv2CJ9RiNzbUPEEuxJzoge/exec',web3formsKey:'701182cc-a0f0-4a34-a8f9-eea05941fc81',
@@ -1167,7 +1168,7 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
- ['2.5.1','27 Nov 2026',['Home page hero background is white (slideshow, pictures, text and animations unchanged)']],
+ ['2.5.2','27 Nov 2026',['Top header bar (logo, search, account, quote, wishlist, basket) is white so the logo blends in; icons and labels are dark green','Hero background back to its original light green']],
  ['2.5','27 Nov 2026',['Staff-only footer: the Staff links, website version, version history and VAT note at the bottom are hidden from customers and only show after a staff sign-in with the staff key (sgttools.co.za/#admin)','Orders inbox, website contacts and version history pages need the staff key']],
  ['2.4','27 Nov 2026',['Works on every screen size: phones, tablets, laptops and large monitors – checked page by page with no sideways scrolling','Phones: hero pictures now show (under the headline), products in two columns, bigger buttons and tap areas, text boxes no longer zoom in on iPhone, account menu scrolls sideways, order summary no longer sticks over the form','Tablets: hero text and picture side by side']],
  ['2.3.2','27 Nov 2026',['“Add to quote” buttons are light green, turning dark green when you hover over or press them']],
