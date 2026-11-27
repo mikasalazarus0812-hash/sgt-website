@@ -295,6 +295,7 @@ header.site{background:var(--green);border-bottom:none;position:sticky;top:0;z-i
 .atabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .codein{font-size:28px;letter-spacing:.4em;text-align:center;font-weight:700;height:58px}
 .acc{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;padding-bottom:64px}
+.ftoggle{display:none;width:100%;justify-content:space-between;align-items:center;min-height:48px;padding:0 16px;background:#fff;border:1px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer;color:var(--ink)}
 .acc nav{flex:0 1 230px;display:flex;flex-direction:column;gap:2px;padding:10px}
 .acc nav button{display:flex;justify-content:space-between;background:none;border:none;text-align:left;padding:10px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink)}
 .acc nav button.on{background:var(--tint);color:var(--green)}
@@ -312,11 +313,95 @@ footer.site .wa{display:inline-flex;align-items:center;gap:8px}
  .hic{margin-left:auto}
  .hi span{display:none}
  .hi{min-width:40px;padding:6px}
- .hart{display:none}
+ .hart{display:block;flex:1 1 100%;min-width:0;height:290px;order:0;margin:0}
+ .hart .circ{width:250px;height:250px;margin:-125px 0 0 -125px}
+ .hart .ring{width:282px;height:282px;margin:-141px 0 0 -141px}
+ .hart img.t-all{width:340px;max-width:96%}
  .hgrid{padding-top:28px;padding-bottom:32px}
 }
 @media (max-width:480px){.ltxt{display:none}.ldiv{display:none}.search select{display:none}}
 @media print{header.site,footer.site,.demo-banner,.noprint,#toastHost,.acc nav,.shead button,.arow .btn{display:none!important}body{background:#fff}.card{border:none}main .wrap{max-width:none}}
+
+/* ---- all devices: phones, tablets, laptops ---- */
+img{max-width:100%}
+@media (max-width:900px){
+ .acc nav{flex:1 1 100%;flex-direction:row;overflow-x:auto;gap:4px;padding:6px;scrollbar-width:none}
+ .acc nav::-webkit-scrollbar{display:none}
+ .acc nav button{flex:none;white-space:nowrap}
+ .acc nav button .small{margin-left:6px}
+ .two>*[style*="sticky"],.panel.buy[style*="sticky"]{position:static!important}
+ .pp .gal{flex-basis:100%}
+}
+@media (max-width:640px){
+ .wrap{padding-left:16px;padding-right:16px}
+ input,select,textarea,.inp{font-size:16px!important}
+ .hero h1,.hh{font-size:clamp(34px,9.5vw,44px)}
+ .hsub{font-size:16px}
+ .hs .btn-lg{flex:1 1 100%;min-height:50px}
+ .hart{height:250px}
+ .hart .circ{width:220px;height:220px;margin:-110px 0 0 -110px}
+ .hart .ring{width:248px;height:248px;margin:-124px 0 0 -124px}
+ .hart img.t-all{width:290px}
+ section.blk{padding:36px 0}
+ .grid-p{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pc .ph{height:140px}.pc .ph img{max-height:124px}
+ .pc .bd{padding:10px;gap:6px}
+ .pc .nm{font-size:13.5px}
+ .pc .price{font-size:20px}
+ .pc .btn{min-height:42px;font-size:12.5px;padding:8px 6px}
+ .pc .bd>div:last-child>div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
+ .cat-tile .ph{height:110px}.cat-tile .ph img{max-height:96px}
+ .btiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .btile{font-size:15px!important}
+ .strip .wrap{justify-content:flex-start;gap:8px 18px;font-size:13px}
+ .aband .wrap>div:last-child{width:100%}.aband .btn{flex:1 1 140px}
+ .panel{padding:16px}
+ .li{gap:10px}
+ .li .qty button{width:40px}
+ .card[style*="padding:28px"]{padding:16px!important}
+ table.it{font-size:13px}
+ table.it th,table.it td{padding:7px 4px}
+ .shead h1,.shead h2{font-size:clamp(28px,8vw,36px)}
+ .pmenu{position:fixed;left:12px;right:12px;top:72px;width:auto}
+ .done,.paybox,.auth{margin:20px auto 40px;padding:20px}
+ footer.site .cols{grid-template-columns:1fr 1fr;gap:20px}
+ .toast{bottom:12px;font-size:13.5px}
+ .noprint .btn,.card.panel .btn{flex:1 1 auto}
+}
+@media (max-width:380px){
+ .grid-p{grid-template-columns:1fr}
+ footer.site .cols{grid-template-columns:1fr}
+ .lchip{padding:5px 8px}
+ .hi{min-width:36px;padding:4px}
+}
+@media (min-width:641px) and (max-width:900px){
+ .hero .hgrid{flex-wrap:nowrap;gap:16px}
+ .hcopy{flex:1 1 56%}
+ .hart{flex:1 1 44%;height:340px}
+ .hart img.t-all{width:330px}
+}
+@media (max-width:760px){
+ .cat-layout{gap:14px}
+ .filters{max-width:none;flex:1 1 100%;padding:0;gap:0}
+ .filters>*{display:none}
+ .filters:not(.open){border:none;background:none}
+ .filters.open{padding:16px;gap:18px}
+ .filters.open>*{display:block}
+ .ftoggle{display:flex!important}
+}
+@media (max-height:500px) and (orientation:landscape){header.site{position:static}}
+@media (min-width:1600px){.wrap{max-width:1440px}}
+@media (hover:none),(max-width:900px){
+ .nrow .wa::after{display:none}
+ .pop button{min-height:40px;padding:8px 14px}
+ .heart{width:40px;height:40px}
+ .hdot{position:relative}.hdot::before{content:'';position:absolute;inset:-14px -6px}
+ .hdots{gap:14px;padding:8px 0}
+ .catlist button{min-height:44px;align-items:center}
+ .crumb button,.crumb a{display:inline-block;padding:10px 2px}
+ .link{min-height:32px}
+ .carbtn{width:44px;height:44px}
+}
 </style>
 </head>
 <body>
@@ -347,7 +432,7 @@ footer.site .wa{display:inline-flex;align-items:center;gap:8px}
 <div><h4>Visit &amp; call</h4><span>53 Poplar Avenue, Lenasia</span><span>072 125 2703 · 071 316 6325</span><span>069 269 0578</span><span>sales@sgttools.co.za</span><a class="wa" href="https://wa.me/27721252703" target="_blank" rel="noopener">WhatsApp us</a></div>
 <div><h4>Staff</h4><a href="#admin">Orders &amp; quotes inbox</a><a href="#contacts">Website contacts</a><span class="small">Demo: shows every order, quote and enquiry placed on this site.</span></div>
 </div>
-<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.3.2</span> – what’s new</a></div>
+<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.4</span> – what’s new</a></div>
 </footer>
 <div id="toastHost" aria-live="polite"></div>
 
@@ -370,7 +455,7 @@ var WA='27721252703';
 //           auto-sorted, and picked up by the SGT Hub. Leave '' to keep submissions in the browser only.
 // web3formsKey: emails a copy of every submission to info@sgttools.co.za.
 // payfast: fill in merchantId + merchantKey (sandbox first) to take real card payments. Empty = simulated card page.
-var SITE_CONFIG={version:'2.3.2',
+var SITE_CONFIG={version:'2.4',
   deals:[], // this month's specials, e.g. {code:'GHT705',price:1999,until:'2026-12-31'}
   brandLogos:{}, // e.g. {'Makita':'img/brands/makita.png'} once you have the official logo files
   relayUrl:'https://script.google.com/macros/s/AKfycbxKIXeIcRPYQZyIQLJfCwJjPjVlZG9_i0luNohdEy8KvuMv2CJ9RiNzbUPEEuxJzoge/exec',web3formsKey:'701182cc-a0f0-4a34-a8f9-eea05941fc81',
@@ -561,7 +646,7 @@ Store.init=function(){
 // ---------- catalogue state ----------
 var CS={cat:'',q:'',modes:{buy:true,quote:true},brands:{},min:'',max:'',stock:false,sort:'relevance',page:1};
 function resetFilters(){CS.cat='';CS.q='';CS.modes={buy:true,quote:true};CS.brands={};CS.min='';CS.max='';CS.stock=false;CS.sort='relevance';CS.page=1;$('#q').value=''}
-function goCat(id){resetFilters();CS.cat=id;navigate('catalogue')}
+function goCat(id){resetFilters();CS.cat=id;CS.fopen=false;navigate('catalogue')}
 function filtered(){
   var q=CS.q.trim().toLowerCase(),terms=q?q.split(/\s+/):[];
   var min=parseFloat(CS.min),max=parseFloat(CS.max);
@@ -842,7 +927,7 @@ V.catalogue=function(){
    '<div class="shead" style="margin-bottom:8px"><div><h1>'+esc(CS.cat?catName(CS.cat):(CS.q?'Search results':'Full catalogue'))+'</h1><p class="muted" style="margin:8px 0 0">'+res.length.toLocaleString('en-ZA')+' products'+(res.length?' · showing '+((CS.page-1)*per+1)+'–'+Math.min(CS.page*per,res.length):'')+' · no VAT added</p></div>'+
    '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a class="btn btn-line btn-sm" href="catalogue.pdf" target="_blank" rel="noopener">Download PDF catalogue</a><label for="sort" style="font-weight:600;font-size:14px">Sort by</label><select id="sort" class="inp" style="width:auto"><option value="relevance">Recommended</option><option value="plh">Price: low to high</option><option value="phl">Price: high to low</option><option value="az">Name A–Z</option></select></div></div>'+
    '<div class="chips">'+chips.join('')+'</div>'+
-   '<div class="cat-layout"><aside class="card filters" aria-label="Filters">'+
+   '<div class="cat-layout"><button type="button" class="ftoggle" data-ftoggle="1" aria-expanded="'+(CS.fopen?'true':'false')+'" aria-controls="filtersBox"><span>☰ Filters &amp; categories'+(chips.length?' ('+(chips.length-1)+' on)':'')+'</span><span>'+(CS.fopen?'▲':'▼')+'</span></button><aside class="card filters'+(CS.fopen?' open':'')+'" id="filtersBox" aria-label="Filters">'+
    '<div><h3>Category</h3><div class="catlist"><button data-cat="" class="'+(!CS.cat?'on':'')+'"><span>All categories</span><span>'+DATA.products.length.toLocaleString('en-ZA')+'</span></button>'+DATA.categories.map(function(c){return '<button data-cat="'+esc(c.id)+'" class="'+(CS.cat===c.id?'on':'')+'"><span>'+esc(c.name)+'</span><span>'+c.count+'</span></button>'}).join('')+'</div></div>'+
    '<div><h3>How to buy</h3><label class="chk"><input type="checkbox" data-f="buy" '+(CS.modes.buy?'checked':'')+'> Buy online</label><label class="chk"><input type="checkbox" data-f="quote" '+(CS.modes.quote?'checked':'')+'> Request a quote</label></div>'+
    '<div><h3>Brand</h3>'+Object.keys(brands).sort(function(a,b){return brands[b]-brands[a]}).map(function(b){return '<label class="chk"><input type="checkbox" data-brand="'+esc(b)+'" '+(CS.brands[b]?'checked':'')+'> '+esc(b)+' <span class="muted">('+brands[b]+')</span></label>'}).join('')+'</div>'+
@@ -1074,6 +1159,7 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
+ ['2.4','27 Nov 2026',['Works on every screen size: phones, tablets, laptops and large monitors – checked page by page with no sideways scrolling','Phones: hero pictures now show (under the headline), products in two columns, bigger buttons and tap areas, text boxes no longer zoom in on iPhone, account menu scrolls sideways, order summary no longer sticks over the form','Tablets: hero text and picture side by side']],
  ['2.3.2','27 Nov 2026',['“Add to quote” buttons are light green, turning dark green when you hover over or press them']],
  ['2.3.1','27 Nov 2026',['Brand tiles on the home page are pictures only – clicking them no longer opens WhatsApp']],
  ['2.3','27 Nov 2026',['Quotes are only shared as a PDF document: “Download PDF” saves the quote as a PDF; “Send on WhatsApp” makes the PDF and shares it (on phones it attaches straight into WhatsApp; on computers it saves the PDF and opens WhatsApp to attach it); “Email me this quote” emails the PDF','“Copy quote” removed; the “VAT not charged” line removed from quotes']],
@@ -1254,6 +1340,7 @@ document.addEventListener('click',function(e){
         if(r&&r.ok&&r.demo){quotePdf(qq).then(function(f){saveBlob(f.blob,f.name);toast('Preview mode: emails are sent on the live site. The PDF was downloaded instead.')});return}
         toast((r&&r.error)||'Could not email the quote')}).catch(function(){done();toast('Could not reach our server. Please try again, or use Download PDF.')});return}
     return}
+  if(d.ftoggle){CS.fopen=!CS.fopen;rerender();return}
   if(d.hslide!=null){heroGo(+d.hslide);var keep=Hero.i;heroStart();heroGo(keep);return}
   if(d.wish){e.preventDefault();toggleWish(d.wish);return}
   if(d.wish2){toggleWish(d.wish2);t.textContent=wish.indexOf(d.wish2)>=0?'♥ Saved to wishlist':'♡ Save to wishlist';return}
