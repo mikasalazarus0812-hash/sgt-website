@@ -1090,7 +1090,7 @@ function quoteDoc(q,opts){
   return '<div class="card" style="padding:28px;display:flex;flex-direction:column;gap:16px">'+
   '<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start"><img src="logo.png" alt="SGT Tools &amp; Hardware" style="height:56px"><div style="text-align:right"><div class="disp" style="font-size:34px">Quotation: '+esc(q.ref)+'</div><div class="small muted">53 Poplar Avenue, Lenasia · 072 125 2703 · sales@sgttools.co.za</div></div></div>'+
   '<div class="fgrid small" style="background:var(--paper);border-radius:8px;padding:14px">'+
-  '<div><strong>Customer name</strong><br>'+esc(c.company||c.name)+'</div><div><strong>Contact</strong><br>'+esc(c.name)+'<br>'+esc(c.phone)+'<br>'+esc(c.email)+'</div>'+
+  '<div><strong>Customer name</strong><br>'+esc(c.name)+(c.company?'<br><span class="muted">'+esc(c.company)+'</span>':'')+'</div><div><strong>Contact</strong><br>'+esc(c.name)+'<br>'+esc(c.phone)+'<br>'+esc(c.email)+'</div>'+
   '<div><strong>Quote date</strong><br>'+esc(new Date(q.createdAt).toLocaleDateString('en-ZA'))+'</div><div><strong>Valid until</strong><br>'+esc(new Date(q.validUntil).toLocaleDateString('en-ZA'))+'</div>'+
   (q.account?'<div><strong>Account number</strong><br>'+esc(q.account)+'</div>':'')+(q.hub&&q.hub.quoteNumber?'<div><strong>SGT Hub quote</strong><br>'+esc(q.hub.quoteNumber)+'</div>':'')+'</div>'+
   (q.items.length?'<div class="tblwrap"><table class="it"><thead><tr><th>Item</th><th>Product code</th><th>Description</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+
@@ -1145,7 +1145,7 @@ function quotePdf(q){return pdfLib().then(function(L){
   doc.setDrawColor(221,229,216);doc.setFillColor(240,245,236);doc.roundedRect(M,41,W-2*M,30,2,2,'F');
   var col=function(x,title,lines){doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor.apply(doc,MUT);doc.text(title.toUpperCase(),x,48);
     doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor.apply(doc,INK);lines.filter(Boolean).slice(0,4).forEach(function(t,k){doc.text(doc.splitTextToSize(pdfTxt(t),56)[0],x,54+k*5)})};
-  col(M+4,'Customer',[c.company||c.name,c.company?c.name:'',c.address]);
+  col(M+4,'Customer',[c.name,c.company,c.address]);
   col(M+66,'Contact',[c.name,c.phone,c.email]);
   col(M+128,'Quote details',['Date: '+pdfDate(q.createdAt),q.validUntil?'Valid until: '+pdfDate(q.validUntil):'',q.account?'Account: '+q.account:'']);
   var total=0,tbc=0,body=q.items.map(function(i,ix){var u=quoteUnit(q,ix);if(u==null)tbc++;else total+=u*i.qty;
@@ -1194,7 +1194,7 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
- ['2.7','30 Nov 2026',['“Change this quote” for signed-in customers: copies a quote’s items into the quote list to change quantities or add/remove items, then sends it as a new quote number; the old quote is marked “Replaced” and can no longer be accepted. The new quote’s notes say which quote it replaces']],
+ ['2.7','30 Nov 2026',['Quotes show the customer’s name as the customer name, with the company (if any) underneath – before, the company field was shown instead of the name','“Change this quote” for signed-in customers: copies a quote’s items into the quote list to change quantities or add/remove items, then sends it as a new quote number; the old quote is marked “Replaced” and can no longer be accepted. The new quote’s notes say which quote it replaces']],
  ['2.6','29 Nov 2026',['Banking details in their own block under the quote total (account name, bank, account number, branch code, reference) on the website quote, downloaded PDFs and emailed PDFs','Staff section and version information removed from the bottom of the site completely; staff use sgttools.co.za/#admin (Website contacts and Staff sign out are on that page)']],
  ['2.5.3','28 Nov 2026',['EFT banking details (Capitec Business Bank) now shown on quotes, quote PDFs and EFT orders','Quote list: “Or send this list on WhatsApp” removed – quotes are only ever sent as a PDF','Staff inbox: the WhatsApp reply for a quote no longer lists prices in the message; it says the quote is attached as a PDF, and a “Download quote PDF” button makes the PDF to attach']],
  ['2.5.2','27 Nov 2026',['Top header bar (logo, search, account, quote, wishlist, basket) is white so the logo blends in; icons and labels are dark green','Hero background back to its original light green']],
