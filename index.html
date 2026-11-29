@@ -302,6 +302,13 @@ header.site{background:#fff;border-bottom:none;position:sticky;top:0;z-index:30;
 .bankr{display:flex;justify-content:space-between;gap:12px;padding:5px 12px;font-size:13.5px}
 .bankr span{color:var(--muted)}
 .bankr:last-child{padding-bottom:9px}
+.staffbar{background:var(--gold-l);border-bottom:1px solid #EBD9A8}
+.staffbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-top:9px;padding-bottom:9px;font-size:14px}
+.staffbar strong{font-size:12px;letter-spacing:.1em;color:var(--gold-d)}
+.staffbar a,.staffbar button{color:var(--ink);font-weight:600;background:none;border:none;padding:6px 2px;cursor:pointer;text-decoration:none}
+.staffbar a:hover,.staffbar a.on,.staffbar button:hover{text-decoration:underline}
+.staffbar .sp{flex:1}
+.staffbar .small{color:var(--gold-d)}
 .ftoggle{display:none;width:100%;justify-content:space-between;align-items:center;min-height:48px;padding:0 16px;background:#fff;border:1px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer;color:var(--ink)}
 .acc nav{flex:0 1 230px;display:flex;flex-direction:column;gap:2px;padding:10px}
 .acc nav button{display:flex;justify-content:space-between;background:none;border:none;text-align:left;padding:10px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink)}
@@ -437,9 +444,9 @@ img{max-width:100%}
 <div><h4>SGT Tools &amp; Hardware</h4><span>Tools and hardware for the trade.</span><a href="#about">About us</a><a href="#contact">Contact us</a></div>
 <div><h4>Shop</h4><a href="#catalogue" data-allcats="1">Full catalogue</a><a href="catalogue.pdf" target="_blank" rel="noopener">Download catalogue (PDF)</a><a href="#cart">Cart</a><a href="#quote">Quote list</a><a href="#deals">This month’s deals</a><a href="#account">My account</a><a href="#wishlist">Wishlist</a><a href="#trade">Open a trade account</a><a href="#service">Book tool servicing</a></div>
 <div><h4>Visit &amp; call</h4><span>53 Poplar Avenue, Lenasia</span><span>072 125 2703 · 071 316 6325</span><span>069 269 0578</span><span>sales@sgttools.co.za</span><a class="wa" href="https://wa.me/27721252703" target="_blank" rel="noopener">WhatsApp us</a></div>
-
+<div id="adminFoot" hidden><h4>Staff</h4><a href="#admin">Orders &amp; quotes inbox</a><a href="#contacts">Website contacts</a><a href="#changes">Website version history</a><button class="lnk" type="button" data-sheetout="1">Staff sign out</button></div>
 </div>
-<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware</div>
+<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware<span id="adminBits" hidden> · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.7</span> – what’s new</a> · Staff view</span></div>
 </footer>
 <div id="toastHost" aria-live="polite"></div>
 
@@ -632,7 +639,10 @@ Store.loadSheet=function(){
   }).catch(function(){Store.note='Could not reach the website database';Store.emit();return false});
 };
 function isAdmin(){return Store.mode==='sheet'||(Store.mode==='shared'&&Store.canAdmin)}
-function updateAdminUI(){}
+function updateAdminUI(){var a=isAdmin()&&/^(admin|contacts|changes)$/.test(current);['adminFoot','adminBits'].forEach(function(id){var el=$('#'+id);if(el)el.hidden=!a})}
+function staffBar(h){var l=function(r,t){return '<a href="#'+r+'" class="'+(h===r?'on':'')+'">'+t+'</a>'};
+  return '<div class="staffbar"><div class="wrap"><strong>STAFF</strong>'+l('admin','Orders &amp; quotes inbox')+l('contacts','Website contacts')+l('changes','Version history')+
+  '<button type="button" data-sheetout="1">Staff sign out</button><span class="sp"></span><span class="small">Website version '+esc(SITE_CONFIG.version)+' · No VAT charged – SGT is not VAT registered</span></div></div>'}
 function staffGate(title){var tok=lsGet('sgt-staff-token','');var checking=tok&&Store.note&&/Loading/.test(Store.note);
   return '<div class="wrap"><form class="card auth" id="tokForm" novalidate><span class="kick2">STAFF ONLY</span><h2>'+esc(title)+'</h2><p class="muted" style="margin:0">This page is for SGT staff. Enter the staff key to continue.</p>'+
   (checking?'<div class="demo-note">Checking the staff key…</div>':(Store.note&&tok?'<div class="demo-note">'+esc(Store.note)+'</div>':''))+
@@ -1194,7 +1204,7 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
- ['2.7','30 Nov 2026',['Quotes show the customer’s name as the customer name, with the company (if any) underneath – before, the company field was shown instead of the name','“Change this quote” for signed-in customers: copies a quote’s items into the quote list to change quantities or add/remove items, then sends it as a new quote number; the old quote is marked “Replaced” and can no longer be accepted. The new quote’s notes say which quote it replaces']],
+ ['2.7','30 Nov 2026',['Staff section and version information show at the bottom of the staff pages only (sgttools.co.za/#admin, #contacts, #changes) after the staff key is entered – never on the normal site','Staff bar on the staff pages only (sgttools.co.za/#admin, Website contacts, Version history): links to the inbox, Website contacts, Version history and Staff sign out, plus the website version and VAT note. Nothing staff-related shows on the customer pages','Quotes show the customer’s name as the customer name, with the company (if any) underneath – before, the company field was shown instead of the name','“Change this quote” for signed-in customers: copies a quote’s items into the quote list to change quantities or add/remove items, then sends it as a new quote number; the old quote is marked “Replaced” and can no longer be accepted. The new quote’s notes say which quote it replaces']],
  ['2.6','29 Nov 2026',['Banking details in their own block under the quote total (account name, bank, account number, branch code, reference) on the website quote, downloaded PDFs and emailed PDFs','Staff section and version information removed from the bottom of the site completely; staff use sgttools.co.za/#admin (Website contacts and Staff sign out are on that page)']],
  ['2.5.3','28 Nov 2026',['EFT banking details (Capitec Business Bank) now shown on quotes, quote PDFs and EFT orders','Quote list: “Or send this list on WhatsApp” removed – quotes are only ever sent as a PDF','Staff inbox: the WhatsApp reply for a quote no longer lists prices in the message; it says the quote is attached as a PDF, and a “Download quote PDF” button makes the PDF to attach']],
  ['2.5.2','27 Nov 2026',['Top header bar (logo, search, account, quote, wishlist, basket) is white so the logo blends in; icons and labels are dark green','Hero background back to its original light green']],
@@ -1345,10 +1355,12 @@ function render(){
   else if(V[h])html=V[h]();
   else html=V.home();
   closeMenus();
+  if(/^(admin|contacts|changes)$/.test(h)&&isAdmin())html=staffBar(h)+html;
   $('#app').innerHTML=html;
   hydrate();
   if(signedIn()){var pe=profile().email;$$('#app form:not(#authForm) input[type=email]').forEach(function(el){if(pe){el.value=pe;el.readOnly=true;el.title='Signed in as '+pe}})}
   clearInterval(Hero.timer);if(h==='home')heroStart();
+  updateAdminUI();
   if(h==='quote-done'||h==='account')pdfLib().catch(function(){});
   if(h==='signin'){var fe=$('#otp')||$('#aemail');if(fe&&!('ontouchstart' in window))fe.focus()}
   if(h==='catalogue'){var s=$('#sort');if(s)s.value=CS.sort}
