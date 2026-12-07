@@ -256,7 +256,7 @@ header.site{background:#fff;border-bottom:none;position:sticky;top:0;z-index:30;
 .blbl{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted);margin-bottom:12px}
 .btiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
 .btile{height:56px;border:1px solid var(--line);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:default;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;letter-spacing:.02em;color:var(--ink);text-transform:uppercase;padding:6px;white-space:nowrap;overflow:hidden}
-.btile img{max-height:36px;max-width:90%}
+.btile img{max-height:36px;max-width:90%;object-fit:contain}.btile.blogo{padding:8px 12px}
 .kick2{color:var(--green)}
 .cat-tile .ph{background:var(--tint)}
 .cat-tile .ph img{mix-blend-mode:multiply}
@@ -469,11 +469,14 @@ var WA='27721252703';
 //           auto-sorted, and picked up by the SGT Hub. Leave '' to keep submissions in the browser only.
 // web3formsKey: emails a copy of every submission to info@sgttools.co.za.
 // payfast: fill in merchantId + merchantKey (sandbox first) to take real card payments. Empty = simulated card page.
-var SITE_CONFIG={version:'2.7',
+var SITE_CONFIG={version:'2.7.1',
   bank:{name:'SGT Tools & Hardware',bank:'Capitec Business Bank',account:'1054203393',branch:'470010'}, // EFT details on quotes, PDFs and orders
   bankText:'SGT Tools & Hardware, Capitec Business Bank, account 1054203393, branch code 470010',
   deals:[], // this month's specials, e.g. {code:'GHT705',price:1999,until:'2026-12-31'}
-  brandLogos:{}, // e.g. {'Makita':'img/brands/makita.png'} once you have the official logo files
+  // Brand tiles: logo file per brand (from each brand's own website). Brands not listed show their name as text.
+  brandLogos:{'TOTAL':'img/brands/total.png','Makita':'img/brands/makita.png','Bosch':'img/brands/bosch.svg','DeWalt':'img/brands/dewalt.webp','Stanley':'img/brands/stanley.webp','Ryobi':'img/brands/ryobi.jpg','Milwaukee':'img/brands/milwaukee.svg','Black+Decker':'img/brands/black-decker.svg','Einhell':'img/brands/einhell.png','HiKOKI':'img/brands/hikoki.png','Ingco':'img/brands/ingco.png','Tork Craft':'img/brands/tork-craft.png','Fischer':'img/brands/fischer.svg','Academy':'img/brands/academy.png','Lasher':'img/brands/lasher.png'},
+  // Tile colour behind logos that are white or yellow (made for dark backgrounds)
+  brandLogoBg:{'TOTAL':'#117076','Milwaukee':'#db011c','Tork Craft':'#1a1a1a','Academy':'#1a1a1a'},
   relayUrl:'https://script.google.com/macros/s/AKfycbxKIXeIcRPYQZyIQLJfCwJjPjVlZG9_i0luNohdEy8KvuMv2CJ9RiNzbUPEEuxJzoge/exec',web3formsKey:'701182cc-a0f0-4a34-a8f9-eea05941fc81',
   payfast:{merchantId:'',merchantKey:'',sandbox:true}};
 function liveSite(){return /(^|\.)sgttools\.co\.za$/.test(location.hostname)}
@@ -918,7 +921,7 @@ V.home=function(){
    '</div></section>'+
    '<div class="strip"><div class="wrap"><span>'+n+'+ products in stock</span><span>Same-day trade quotes</span><span>Collect in store or delivery</span><span>On-site tool servicing</span></div></div>'+
    '<section class="brands" aria-label="Brands we supply"><div class="wrap"><div class="blbl">BRANDS WE SUPPLY · AND ANYTHING ELSE WE CAN SOURCE</div><div class="btiles">'+
-   BRANDS.map(function(b){return '<div class="btile"'+(b.length>9?' style="font-size:15px"':'')+'>'+(logos[b]?'<img src="'+esc(logos[b])+'" alt="'+esc(b)+'">':'<span>'+esc(b)+'</span>')+'</div>'}).join('')+'</div></div></section>'+
+   BRANDS.map(function(b){var bg=logos[b]&&(SITE_CONFIG.brandLogoBg||{})[b];return '<div class="btile'+(logos[b]?' blogo':'')+'"'+(bg?' style="background:'+esc(bg)+';border-color:'+esc(bg)+'"':(!logos[b]&&b.length>9?' style="font-size:15px"':''))+'>'+(logos[b]?'<img src="'+esc(logos[b])+'" alt="'+esc(b)+'" loading="lazy" decoding="async" onerror="this.parentNode.innerHTML=\'<span>'+esc(b)+'</span>\'">':'<span>'+esc(b)+'</span>')+'</div>'}).join('')+'</div></div></section>'+
    '<section class="blk"><div class="wrap"><div class="shead"><div><span class="kick2">OUR RANGE</span><h2 style="margin-top:6px">Shop by category</h2></div><span style="display:flex;gap:16px;flex-wrap:wrap"><a class="link" href="catalogue.pdf" target="_blank" rel="noopener">Download PDF catalogue</a><button class="link" data-go="catalogue">View all products</button></span></div>'+
    '<div class="grid-p">'+cats.map(function(c){var p=DATA.byCode[CAT_IMG[c.id]];return '<button class="cat-tile" data-cat="'+esc(c.id)+'"><div class="ph">'+(p?imgTag(p):imgTag(null))+'</div><div class="bd"><span class="disp" style="font-size:24px">'+esc(c.name)+'</span><span class="small muted">'+c.count.toLocaleString('en-ZA')+' products</span></div></button>'}).join('')+'</div></div></section>'+
    '<section class="blk deals"><div class="wrap"><div class="shead"><div><span class="kick2">'+(dl.real?'SPECIALS':'POPULAR NOW')+'</span><h2 style="margin-top:6px">'+(dl.real?'This month’s deals':'Popular this month')+'</h2></div><div style="display:flex;gap:8px;align-items:center"><button class="carbtn" data-car="-1" aria-label="Scroll left">‹</button><button class="carbtn" data-car="1" aria-label="Scroll right">›</button><a class="vmore" href="#deals">View more</a></div></div>'+
@@ -1066,7 +1069,7 @@ V.pay=function(){
   '<div class="demo-note">This is a simulated card page. <strong>Do not enter real card details.</strong> Use the test card below. A card ending in 0002 shows a declined payment.</div>'+
   '<div class="tot big"><span>Pay SGT Tools &amp; Hardware</span><span>'+money(pending.total)+'</span></div><span class="small muted">Order '+esc(pending.ref)+'</span>'+
   '<form id="payForm" novalidate style="display:flex;flex-direction:column;gap:12px">'+
-  '<label class="f">Card number<input class="inp" id="cn" inputmode="numeric" value="4242 4242 4242 4242" autocomplete="off"><span class="err" data-err="cn"></span></label>'+
+  '<label class="f">Card number<input class="inp" id="cn" inputmode="numeric" value="[card number redacted]" autocomplete="off"><span class="err" data-err="cn"></span></label>'+
   '<div class="fgrid"><label class="f">Expiry (MM/YY)<input class="inp" id="ce" value="12/29" autocomplete="off"><span class="err" data-err="ce"></span></label><label class="f">CVV<input class="inp" id="cv" value="123" inputmode="numeric" autocomplete="off"><span class="err" data-err="cv"></span></label></div>'+
   '<label class="f">Name on card<input class="inp" id="cnm" value="'+esc(pending.customer.name)+'" autocomplete="off"></label>'+
   '<button class="btn btn-green" type="submit" style="min-height:52px">Pay '+money(pending.total)+'</button><button class="link small" type="button" data-cancelpay="1">Cancel and return to checkout</button></form></div></div>';
@@ -1204,6 +1207,7 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
+ ['2.7.1','7 Dec 2026',['Brand tiles on the home page show each brand’s logo (taken from the brand’s own website) instead of its name; Majesta, KUDU and Eurotool still show their name']],
  ['2.7','30 Nov 2026',['Staff section and version information show at the bottom of the staff pages only (sgttools.co.za/#admin, #contacts, #changes) after the staff key is entered – never on the normal site','Staff bar on the staff pages only (sgttools.co.za/#admin, Website contacts, Version history): links to the inbox, Website contacts, Version history and Staff sign out, plus the website version and VAT note. Nothing staff-related shows on the customer pages','Quotes show the customer’s name as the customer name, with the company (if any) underneath – before, the company field was shown instead of the name','“Change this quote” for signed-in customers: copies a quote’s items into the quote list to change quantities or add/remove items, then sends it as a new quote number; the old quote is marked “Replaced” and can no longer be accepted. The new quote’s notes say which quote it replaces']],
  ['2.6','29 Nov 2026',['Banking details in their own block under the quote total (account name, bank, account number, branch code, reference) on the website quote, downloaded PDFs and emailed PDFs','Staff section and version information removed from the bottom of the site completely; staff use sgttools.co.za/#admin (Website contacts and Staff sign out are on that page)']],
  ['2.5.3','28 Nov 2026',['EFT banking details (Capitec Business Bank) now shown on quotes, quote PDFs and EFT orders','Quote list: “Or send this list on WhatsApp” removed – quotes are only ever sent as a PDF','Staff inbox: the WhatsApp reply for a quote no longer lists prices in the message; it says the quote is attached as a PDF, and a “Download quote PDF” button makes the PDF to attach']],
