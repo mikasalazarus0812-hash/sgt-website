@@ -446,7 +446,7 @@ img{max-width:100%}
 <div><h4>Visit &amp; call</h4><span>53 Poplar Avenue, Lenasia</span><span>072 125 2703 · 071 316 6325</span><span>069 269 0578</span><span>sales@sgttools.co.za</span><a class="wa" href="https://wa.me/27721252703" target="_blank" rel="noopener">WhatsApp us</a></div>
 <div id="adminFoot" hidden><h4>Staff</h4><a href="#admin">Orders &amp; quotes inbox</a><a href="#contacts">Website contacts</a><a href="#changes">Website version history</a><button class="lnk" type="button" data-sheetout="1">Staff sign out</button></div>
 </div>
-<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware<span id="adminBits" hidden> · No VAT charged – SGT is not VAT registered · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.7</span> – what’s new</a> · Staff view</span></div>
+<div class="wrap small" style="border-top:1px solid #33373D;padding-top:14px;padding-bottom:24px;color:#A9AEB5">© SGT Tools &amp; Hardware<span id="adminBits" hidden> · <a href="#changes" style="color:#A9AEB5">Version <span id="verNo">2.7</span> – what’s new</a> · Staff view</span></div>
 </footer>
 <div id="toastHost" aria-live="polite"></div>
 
@@ -469,7 +469,7 @@ var WA='27721252703';
 //           auto-sorted, and picked up by the SGT Hub. Leave '' to keep submissions in the browser only.
 // web3formsKey: emails a copy of every submission to info@sgttools.co.za.
 // payfast: fill in merchantId + merchantKey (sandbox first) to take real card payments. Empty = simulated card page.
-var SITE_CONFIG={version:'2.7.1',
+var SITE_CONFIG={version:'2.7.3',
   bank:{name:'SGT Tools & Hardware',bank:'Capitec Business Bank',account:'1054203393',branch:'470010'}, // EFT details on quotes, PDFs and orders
   bankText:'SGT Tools & Hardware, Capitec Business Bank, account 1054203393, branch code 470010',
   deals:[], // this month's specials, e.g. {code:'GHT705',price:1999,until:'2026-12-31'}
@@ -542,7 +542,7 @@ function sendLive(rec){
     }
   }catch(e){}
 }
-var DELIVERY_FEE=150, FREE_DELIVERY_OVER=1500, VAT=0.15;
+var DELIVERY_FEE=150, FREE_DELIVERY_OVER=1500;
 
 // ---------- data ----------
 var DATA={products:[],categories:[],byCode:{}};
@@ -645,7 +645,7 @@ function isAdmin(){return Store.mode==='sheet'||(Store.mode==='shared'&&Store.ca
 function updateAdminUI(){var a=isAdmin()&&/^(admin|contacts|changes)$/.test(current);['adminFoot','adminBits'].forEach(function(id){var el=$('#'+id);if(el)el.hidden=!a})}
 function staffBar(h){var l=function(r,t){return '<a href="#'+r+'" class="'+(h===r?'on':'')+'">'+t+'</a>'};
   return '<div class="staffbar"><div class="wrap"><strong>STAFF</strong>'+l('admin','Orders &amp; quotes inbox')+l('contacts','Website contacts')+l('changes','Version history')+
-  '<button type="button" data-sheetout="1">Staff sign out</button><span class="sp"></span><span class="small">Website version '+esc(SITE_CONFIG.version)+' · No VAT charged – SGT is not VAT registered</span></div></div>'}
+  '<button type="button" data-sheetout="1">Staff sign out</button><span class="sp"></span><span class="small">Website version '+esc(SITE_CONFIG.version)+'</span></div></div>'}
 function staffGate(title){var tok=lsGet('sgt-staff-token','');var checking=tok&&Store.note&&/Loading/.test(Store.note);
   return '<div class="wrap"><form class="card auth" id="tokForm" novalidate><span class="kick2">STAFF ONLY</span><h2>'+esc(title)+'</h2><p class="muted" style="margin:0">This page is for SGT staff. Enter the staff key to continue.</p>'+
   (checking?'<div class="demo-note">Checking the staff key…</div>':(Store.note&&tok?'<div class="demo-note">'+esc(Store.note)+'</div>':''))+
@@ -886,7 +886,7 @@ V.wishlist=function(){
 };
 V.deals=function(){
   var dl=dealList();
-  return '<div class="wrap" style="padding-bottom:40px"><div class="shead" style="padding-top:26px"><div><span class="kick2">'+(dl.real?'THIS MONTH':'POPULAR NOW')+'</span><h1 style="margin-top:6px">'+(dl.real?'This month’s deals':'Popular this month')+'</h1><p class="muted small" style="margin:6px 0 0">'+(dl.real?'Special prices while stock lasts. Prices are final, no VAT added.':'Our most-asked-for tools. Prices are final, no VAT added.')+'</p></div><a class="btn btn-line btn-sm" href="catalogue.pdf" target="_blank" rel="noopener">Download PDF catalogue</a></div>'+
+  return '<div class="wrap" style="padding-bottom:40px"><div class="shead" style="padding-top:26px"><div><span class="kick2">'+(dl.real?'THIS MONTH':'POPULAR NOW')+'</span><h1 style="margin-top:6px">'+(dl.real?'This month’s deals':'Popular this month')+'</h1><p class="muted small" style="margin:6px 0 0">'+(dl.real?'Special prices while stock lasts. Prices are final.':'Our most-asked-for tools. Prices are final.')+'</p></div><a class="btn btn-line btn-sm" href="catalogue.pdf" target="_blank" rel="noopener">Download PDF catalogue</a></div>'+
    '<div class="grid-p">'+dl.items.map(pCard).join('')+'</div></div>'+catSignup();
 };
 V.promotions=V.deals;
@@ -899,6 +899,7 @@ function catSignup(){
 
 function heroSlides(n){return [
  {name:'Everything for the trade',img:'hero-tools',pill:'NEW · INSTANT ONLINE QUOTES',h:'If it builds, cuts or fixes,<br>we’ve got you.',p:n+'+ tools in stock, and anything else we’ll source. Buy online, or build a quote and get trade pricing the same day.',b:'<button class="btn btn-gold btn-lg" data-go="catalogue">Shop the catalogue</button>'},
+ {name:'TOTAL power tools',img:'hero-total',pill:'TOTAL POWER TOOLS',h:'Power tools that<br>pull their weight.',p:'Cordless drills, angle grinders, circular saws and jigsaws from TOTAL. The 20V P20S range runs on one shared battery.',b:'<button class="btn btn-gold btn-lg" data-brandq="TOTAL">Shop TOTAL tools</button><button class="btn btn-line btn-lg" data-cat="power">All power tools</button>'},
  {name:'Measuring tools',img:'hero-measure',pill:'MEASURING TOOLS',h:'Measure twice.<br>Buy once.',p:'Digital verniers, laser distance meters, tapes and squares for accurate work on site or in the workshop.',b:'<button class="btn btn-gold btn-lg" data-cat="measuring">Shop measuring tools</button>'},
  {name:'Hand tools',img:'hero-hand',pill:'HAND TOOLS',h:'Hand tools built<br>to take a beating.',p:'Pliers, spanners, hacksaws and socket sets from Majesta and the brands the trade trusts.',b:'<button class="btn btn-gold btn-lg" data-cat="hand">Shop hand tools</button>'},
  {name:'Workshop and garage',img:'hero-garage',pill:'WORKSHOP &amp; GARAGE',h:'Lift it, clamp it,<br>fix it.',p:'Trolley jacks, scissor jacks, wheel spanners and welding magnets for the garage and the workshop.',b:'<button class="btn btn-gold btn-lg" data-hs="jack">Shop jacks &amp; garage</button>'}
@@ -925,7 +926,7 @@ V.home=function(){
    '<section class="blk"><div class="wrap"><div class="shead"><div><span class="kick2">OUR RANGE</span><h2 style="margin-top:6px">Shop by category</h2></div><span style="display:flex;gap:16px;flex-wrap:wrap"><a class="link" href="catalogue.pdf" target="_blank" rel="noopener">Download PDF catalogue</a><button class="link" data-go="catalogue">View all products</button></span></div>'+
    '<div class="grid-p">'+cats.map(function(c){var p=DATA.byCode[CAT_IMG[c.id]];return '<button class="cat-tile" data-cat="'+esc(c.id)+'"><div class="ph">'+(p?imgTag(p):imgTag(null))+'</div><div class="bd"><span class="disp" style="font-size:24px">'+esc(c.name)+'</span><span class="small muted">'+c.count.toLocaleString('en-ZA')+' products</span></div></button>'}).join('')+'</div></div></section>'+
    '<section class="blk deals"><div class="wrap"><div class="shead"><div><span class="kick2">'+(dl.real?'SPECIALS':'POPULAR NOW')+'</span><h2 style="margin-top:6px">'+(dl.real?'This month’s deals':'Popular this month')+'</h2></div><div style="display:flex;gap:8px;align-items:center"><button class="carbtn" data-car="-1" aria-label="Scroll left">‹</button><button class="carbtn" data-car="1" aria-label="Scroll right">›</button><a class="vmore" href="#deals">View more</a></div></div>'+
-   '<div class="dtrack" id="dtrack">'+dl.items.map(function(p){return dealCard(p,dl.real)}).join('')+'</div><p class="small muted" style="margin:6px 0 0">Prices are final – no VAT added.</p></div></section>'+
+   '<div class="dtrack" id="dtrack">'+dl.items.map(function(p){return dealCard(p,dl.real)}).join('')+'</div><p class="small muted" style="margin:6px 0 0">Prices are final.</p></div></section>'+
    '<section class="blk how"><div class="wrap"><div class="shead"><div><span class="kick2">HOW QUOTES WORK</span><h2 style="margin-top:6px">Trade pricing in three steps</h2></div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px">'+
    '<div class="step"><span class="num">01</span><h3>Add to quote</h3><p class="muted" style="margin:0">Tap “Add to quote” on anything in the catalogue, or tell us what you need in the notes.</p></div>'+
    '<div class="step"><span class="num">02</span><h3>See prices instantly</h3><p class="muted" style="margin:0">Catalogue items are priced on the spot. Bulk and trade items are priced by our team the same day.</p></div>'+
@@ -963,7 +964,7 @@ V.catalogue=function(){
     pg='<nav class="pager" aria-label="Pages">'+b.join('')+'</nav>';
   }
   return '<div class="wrap"><div class="crumb"><a href="#home">Home</a> / <button data-cat="">Catalogue</button>'+(CS.cat?' / <strong style="color:var(--ink)">'+esc(catName(CS.cat))+'</strong>':'')+'</div>'+
-   '<div class="shead" style="margin-bottom:8px"><div><h1>'+esc(CS.cat?catName(CS.cat):(CS.q?'Search results':'Full catalogue'))+'</h1><p class="muted" style="margin:8px 0 0">'+res.length.toLocaleString('en-ZA')+' products'+(res.length?' · showing '+((CS.page-1)*per+1)+'–'+Math.min(CS.page*per,res.length):'')+' · no VAT added</p></div>'+
+   '<div class="shead" style="margin-bottom:8px"><div><h1>'+esc(CS.cat?catName(CS.cat):(CS.q?'Search results':'Full catalogue'))+'</h1><p class="muted" style="margin:8px 0 0">'+res.length.toLocaleString('en-ZA')+' products'+(res.length?' · showing '+((CS.page-1)*per+1)+'–'+Math.min(CS.page*per,res.length):'')+'</p></div>'+
    '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a class="btn btn-line btn-sm" href="catalogue.pdf" target="_blank" rel="noopener">Download PDF catalogue</a><label for="sort" style="font-weight:600;font-size:14px">Sort by</label><select id="sort" class="inp" style="width:auto"><option value="relevance">Recommended</option><option value="plh">Price: low to high</option><option value="phl">Price: high to low</option><option value="az">Name A–Z</option></select></div></div>'+
    '<div class="chips">'+chips.join('')+'</div>'+
    '<div class="cat-layout"><button type="button" class="ftoggle" data-ftoggle="1" aria-expanded="'+(CS.fopen?'true':'false')+'" aria-controls="filtersBox"><span>☰ Filters &amp; categories'+(chips.length?' ('+(chips.length-1)+' on)':'')+'</span><span>'+(CS.fopen?'▲':'▼')+'</span></button><aside class="card filters'+(CS.fopen?' open':'')+'" id="filtersBox" aria-label="Filters">'+
@@ -987,7 +988,7 @@ V.product=function(idx){
    (p.b?'<span class="kick2">'+esc(p.b.toUpperCase())+'</span>':'')+
    '<h1 style="font-size:clamp(32px,4vw,46px)">'+esc(p.n)+'</h1>'+
    '<span class="muted small">SKU '+esc(p.c)+'</span>'+
-   (buy?'<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">'+priceHtml(p,true)+'<span class="muted">final price · no VAT added'+(dealOf(p)?' · special price':'')+'</span></div>':'<div><span class="price" style="font-size:36px">Price on request</span><p class="muted" style="margin:6px 0 0">Add it to your quote list and our sales team will reply with trade pricing and stock.</p></div>')+
+   (buy?'<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">'+priceHtml(p,true)+'<span class="muted">final price'+(dealOf(p)?' · special price':'')+'</span></div>':'<div><span class="price" style="font-size:36px">Price on request</span><p class="muted" style="margin:6px 0 0">Add it to your quote list and our sales team will reply with trade pricing and stock.</p></div>')+
    '<div>'+stockLabel(p)+'</div>'+
    '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div class="qty"><button type="button" data-qty="-1" aria-label="Decrease quantity">−</button><label for="pq" class="sr">Quantity</label><input id="pq" type="number" min="1" value="1"><button type="button" data-qty="1" aria-label="Increase quantity">+</button></div>'+
    (buy&&!oos?'<button class="btn btn-gold" style="flex:1 1 200px;min-height:50px" data-addq="cart" data-code="'+esc(p.c)+'">Add to cart</button>':oos?'<button class="btn btn-green" style="flex:1 1 200px;min-height:50px" data-addq="quote" data-code="'+esc(p.c)+'">Out of stock – add to quote list</button>':'<button class="btn btn-green" style="flex:1 1 200px;min-height:50px" data-addq="quote" data-code="'+esc(p.c)+'">Add to quote list</button>')+'</div>'+
@@ -1017,7 +1018,7 @@ V.cart=function(){
    '<fieldset style="border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:6px"><legend style="font-weight:700;font-size:14px;padding:0 6px">Delivery</legend>'+
    '<label class="chk"><input type="radio" name="del" value="collect" '+(checkoutState.delivery==='collect'?'checked':'')+'> Collect at 53 Poplar Avenue, Lenasia – free</label>'+
    '<label class="chk"><input type="radio" name="del" value="deliver" '+(checkoutState.delivery==='deliver'?'checked':'')+'> Deliver to me – '+money(DELIVERY_FEE)+' (free over '+money(FREE_DELIVERY_OVER)+')</label></fieldset>'+
-   '<div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line2);padding-top:12px"><div class="tot"><span class="muted">Subtotal</span><span>'+money(t.sub)+'</span></div><div class="tot"><span class="muted">Delivery</span><span>'+(t.del?money(t.del):'Free')+'</span></div><div class="tot"><span class="muted">VAT</span><span>Not charged</span></div><div class="tot big"><span>Total</span><span>'+money(t.tot)+'</span></div></div>'+
+   '<div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line2);padding-top:12px"><div class="tot"><span class="muted">Subtotal</span><span>'+money(t.sub)+'</span></div><div class="tot"><span class="muted">Delivery</span><span>'+(t.del?money(t.del):'Free')+'</span></div><div class="tot big"><span>Total</span><span>'+money(t.tot)+'</span></div></div>'+
    '<a class="btn btn-gold" href="#checkout" style="min-height:50px">Go to checkout</a>'
   :'<div class="empty">Your cart is empty.<br><button class="btn btn-gold" data-go="catalogue" style="margin-top:12px">Browse the catalogue</button></div>')+'</section>'+
   '<section class="card panel quote" aria-label="Quote list"><div class="tot"><h3 style="font-size:22px">Quote list <span class="muted" style="font-weight:500;font-size:15px">('+ql.reduce(function(a,l){return a+l.q},0)+' items)</span></h3><span class="badge b-quote">Price on request</span></div>'+
@@ -1053,7 +1054,7 @@ V.checkout=function(){
   '<section class="card panel"><h3>Delivery</h3><label class="radio'+(checkoutState.delivery==='collect'?' on':'')+'"><input type="radio" name="codel" value="collect" '+(checkoutState.delivery==='collect'?'checked':'')+'><span><strong>Collect in store</strong><br><span class="small muted">53 Poplar Avenue, Lenasia · ready in about 2 hours</span></span></label><label class="radio'+(checkoutState.delivery==='deliver'?' on':'')+'"><input type="radio" name="codel" value="deliver" '+(checkoutState.delivery==='deliver'?'checked':'')+'><span><strong>Deliver to me</strong><br><span class="small muted">'+money(DELIVERY_FEE)+', free over '+money(FREE_DELIVERY_OVER)+'</span></span></label></section>'+
   '<section class="card panel"><h3>Payment</h3>'+(cardOn()?pr('card','Card (online)','Visa / Mastercard via a secure payment page'):'')+pr('eft','EFT / bank transfer','We email banking details; order is released once paid')+pr('store','Pay on collection','Pay by card or cash at the counter')+'</section></div>'+
   '<section class="card panel buy" style="position:sticky;top:150px"><h3>Order summary</h3>'+cl.map(function(l){return '<div class="tot small"><span>'+l.q+' × '+esc(l.p.n)+'</span><span>'+money(l.total)+'</span></div>'}).join('')+
-  '<div style="border-top:1px solid var(--line2);padding-top:10px;display:flex;flex-direction:column;gap:6px"><div class="tot"><span class="muted">Subtotal</span><span>'+money(t.sub)+'</span></div><div class="tot"><span class="muted">Delivery</span><span>'+(t.del?money(t.del):'Free')+'</span></div><div class="tot"><span class="muted">VAT</span><span>Not charged</span></div><div class="tot big"><span>Total</span><span>'+money(t.tot)+'</span></div></div>'+
+  '<div style="border-top:1px solid var(--line2);padding-top:10px;display:flex;flex-direction:column;gap:6px"><div class="tot"><span class="muted">Subtotal</span><span>'+money(t.sub)+'</span></div><div class="tot"><span class="muted">Delivery</span><span>'+(t.del?money(t.del):'Free')+'</span></div><div class="tot big"><span>Total</span><span>'+money(t.tot)+'</span></div></div>'+
   '<button class="btn btn-gold" type="submit" style="min-height:52px">'+(checkoutState.pay==='card'?'Continue to payment':'Place order')+'</button><a href="#cart" class="small" style="text-align:center">Back to cart</a></section></form></div>';
 };
 var pending=null;
@@ -1118,7 +1119,7 @@ V.quote=function(){
   return '<div class="wrap"><div class="crumb"><a href="#cart">Cart</a> / <strong style="color:var(--ink)">Quote request</strong></div><h1 style="margin:6px 0 8px">Your quote</h1><p class="muted" style="margin:0 0 20px">Check the items and quantities, add your details, then generate the quote. Items with a catalogue price are quoted instantly. Trade and machinery items are priced by our sales team. Your request is registered straight into the SGT system.</p>'+
   (replacing?'<div class="demo-note" style="margin-bottom:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><span>You are changing quote <strong>'+esc(replacing)+'</strong>. Generating this quote makes a new quote number and replaces '+esc(replacing)+'.</span><button type="button" class="link" data-qchangecancel="1">Cancel changes</button></div>':'')+
   '<form id="qForm" class="two" novalidate><section class="card panel quote"><h3>Items ('+ql.reduce(function(a,l){return a+l.q},0)+')</h3>'+(ql.length?ql.map(function(l){return lineHtml(l,'quote')}).join(''):'<div class="empty">No items yet. Describe what you need in the notes, or <button class="link" type="button" data-go="catalogue">browse the catalogue</button>.</div>')+
-  (ql.length?'<div style="background:var(--paper);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px"><div class="tot"><span>Instant quote subtotal</span><strong>'+money(pq.subtotal)+'</strong></div>'+(pq.tbc?'<div class="tot small"><span style="color:var(--gold-t);font-weight:600">'+pq.tbc+' item'+(pq.tbc>1?'s':'')+' priced by our sales team</span><span>TBC</span></div>':'')+'<div class="small muted">No VAT charged · valid '+QUOTE_VALID_DAYS+' days</div></div>':'')+
+  (ql.length?'<div style="background:var(--paper);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px"><div class="tot"><span>Instant quote subtotal</span><strong>'+money(pq.subtotal)+'</strong></div>'+(pq.tbc?'<div class="tot small"><span style="color:var(--gold-t);font-weight:600">'+pq.tbc+' item'+(pq.tbc>1?'s':'')+' priced by our sales team</span><span>TBC</span></div>':'')+'<div class="small muted">Valid '+QUOTE_VALID_DAYS+' days</div></div>':'')+
   '<label class="f">Anything else you need (items not listed, sizes, quantities)<textarea class="inp" id="qnotes" rows="4" placeholder="e.g. 20 x 50kg cement, delivery to site by Friday"></textarea></label></section>'+
   '<section class="card panel"><h3>Your details</h3><div class="fgrid">'+custFields('qq',{address:true})+'<label class="f full">SGT account number (optional)<input class="inp" id="qacct" placeholder="e.g. C1000"></label></div>'+
   '<span class="err" id="qErr"></span><button class="btn btn-green" type="submit" style="min-height:52px">Generate quote</button>'+
@@ -1207,6 +1208,8 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
+ ['2.7.3','8 Dec 2026',['New home page slide for TOTAL power tools, with buttons to shop TOTAL and all power tools']],
+ ['2.7.2','8 Dec 2026',['VAT is no longer mentioned anywhere customers look: product pages, specials, search results, cart, checkout and quotes. Totals are unchanged']],
  ['2.7.1','7 Dec 2026',['Brand tiles on the home page show each brand’s logo (taken from the brand’s own website) instead of its name; Majesta, KUDU and Eurotool still show their name']],
  ['2.7','30 Nov 2026',['Staff section and version information show at the bottom of the staff pages only (sgttools.co.za/#admin, #contacts, #changes) after the staff key is entered – never on the normal site','Staff bar on the staff pages only (sgttools.co.za/#admin, Website contacts, Version history): links to the inbox, Website contacts, Version history and Staff sign out, plus the website version and VAT note. Nothing staff-related shows on the customer pages','Quotes show the customer’s name as the customer name, with the company (if any) underneath – before, the company field was shown instead of the name','“Change this quote” for signed-in customers: copies a quote’s items into the quote list to change quantities or add/remove items, then sends it as a new quote number; the old quote is marked “Replaced” and can no longer be accepted. The new quote’s notes say which quote it replaces']],
  ['2.6','29 Nov 2026',['Banking details in their own block under the quote total (account name, bank, account number, branch code, reference) on the website quote, downloaded PDFs and emailed PDFs','Staff section and version information removed from the bottom of the site completely; staff use sgttools.co.za/#admin (Website contacts and Staff sign out are on that page)']],
