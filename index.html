@@ -473,7 +473,7 @@ var WA='27721252703';
 //           auto-sorted, and picked up by the SGT Hub. Leave '' to keep submissions in the browser only.
 // web3formsKey: emails a copy of every submission to info@sgttools.co.za.
 // payfast: fill in merchantId + merchantKey (sandbox first) to take real card payments. Empty = simulated card page.
-var SITE_CONFIG={version:'2.8.1',
+var SITE_CONFIG={version:'2.8.2',
   bank:{name:'SGT Tools & Hardware',bank:'Capitec Business Bank',account:'1054203393',branch:'470010'}, // EFT details on quotes, PDFs and orders
   bankText:'SGT Tools & Hardware, Capitec Business Bank, account 1054203393, branch code 470010',
   deals:[], // this month's specials, e.g. {code:'GHT705',price:1999,until:'2026-12-31'}
@@ -1676,10 +1676,54 @@ try{var pq=new URLSearchParams(location.search),pres=pq.get('peach'),pfLast=sess
     history.replaceState(null,'',location.pathname+'#order-done')}}catch(e){}
 if(gatewayHost())fetch(SITE_CONFIG.peach.api).then(function(r){return r.json()}).then(function(d){if(d&&d.configured){PEACH={configured:true,test:!!d.test,methods:d.methods||[]};if(/checkout/.test(location.hash))rerender()}}).catch(function(){});
 updateCounts();updateAcct();
-fetch('products.json').then(function(r){return r.json()}).then(function(d){
-  DATA.products=d.products;DATA.categories=d.categories;d.products.forEach(function(p){DATA.byCode[p.c]=p});
-  cart=cart.filter(function(x){return DATA.byCode[x.c]});quote=quote.filter(function(x){return DATA.byCode[x.c]});updateCounts();
-  buildNav();render();
+// ---------- prices from the SGT Hub ----------
+// products.json holds the photos, names and categories. Prices come from the SGT Hub, which publishes them
+// to the website relay after every supplier price update. The last prices are kept in this browser so the
+// page shows straight away; fresh prices load in the background.
+var BASE=null,HUB={feed:lsGet('sgt-hub-prices',null),at:''};
+function applyHub(feed){
+  var off={},px=(feed&&feed.p)||{};((feed&&feed.off)||[]).forEach(function(c){off[c]=1});
+  var list=[];
+  BASE.products.forEach(function(b){
+    if(off[b.c])return;                                   // inactive in the Hub: not sold any more
+    var p=Object.assign({},b),h=px[b.c];
+    if(h){p.p=h[0];if(h[1]||h[0]==null)p.m='quote'}       // Hub price; "Price on request" = quote only
+    list.push(p);
+  });
+  var have={};list.forEach(function(p){have[p.c]=1});
+  ((feed&&feed.x)||[]).forEach(function(x){              // new in the Hub, not in products.json yet
+    if(have[x[0]]||off[x[0]])return;
+    list.push({c:x[0],n:x[1],b:x[2]||'',k:x[3]||'general',p:x[4],m:(x[5]||x[4]==null)?'quote':'buy',s:null});
+  });
+  var counts={};list.forEach(function(p){counts[p.k]=(counts[p.k]||0)+1});
+  DATA.products=list;DATA.byCode={};list.forEach(function(p){DATA.byCode[p.c]=p});
+  DATA.categories=BASE.categories.map(function(c){return Object.assign({},c,{count:counts[c.id]||0})});
+  HUB.at=feed&&feed.at||'';
+  cart=cart.filter(function(x){return DATA.byCode[x.c]});quote=quote.filter(function(x){return DATA.byCode[x.c]});
+  cart=cart.filter(function(x){if(x.u!=null||DATA.byCode[x.c].m!=='quote')return true;    // now "Price on request": move to quote
+    var q=quote.filter(function(y){return y.c===x.c})[0];if(q)q.q+=x.q;else quote.push({c:x.c,q:x.q});return false});
+  lsSet('sgt-cart',cart);lsSet('sgt-quote',quote);
+  wish=wish.filter(function(c){return DATA.byCode[c]});lsSet('sgt-wish',wish);updateCounts();
+}
+function fetchHub(ms){
+  if(!relayOn())return Promise.resolve(null);
+  var timer=new Promise(function(res){setTimeout(function(){res(null)},ms)});
+  return Promise.race([fetch(SITE_CONFIG.relayUrl+'?action=prices').then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.ok||!d.feed||!d.feed.p)return null;HUB.fresh=d.feed;lsSet('sgt-hub-prices',d.feed);return d.feed}),timer]).catch(function(){return null});
+}
+function refreshHub(){
+  (HUB.fresh?Promise.resolve(HUB.fresh):fetchHub(15000)).then(function(f){
+    f=f||HUB.fresh;if(!f||(HUB.feed&&HUB.feed.at===f.at))return;HUB.feed=f;
+    var m=/^product-(\d+)$/.exec((location.hash||'').slice(1)),code=m&&DATA.products[+m[1]]&&DATA.products[+m[1]].c;
+    applyHub(f);buildNav();
+    if(code){var ix=DATA.products.indexOf(DATA.byCode[code]);if(ix>=0)history.replaceState(null,'','#product-'+ix)}
+    if(!pending&&!/^(checkout|pay|signin)$/.test(current))rerender();   // don't disturb someone typing
+  });
+}
+// First visit: wait up to 4 seconds for the Hub prices. After that the saved prices show at once.
+Promise.all([fetch('products.json').then(function(r){return r.json()}),HUB.feed?null:fetchHub(4000)]).then(function(r){
+  BASE=r[0];if(r[1])HUB.feed=r[1];applyHub(HUB.feed);
+  buildNav();render();setTimeout(refreshHub,HUB.fresh?0:50);
 }).catch(function(){$('#app').innerHTML='<div class="loading">The catalogue could not be loaded. Please refresh the page.</div>'});
 Store.init();
 })();
