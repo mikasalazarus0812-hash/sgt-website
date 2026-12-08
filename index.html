@@ -473,7 +473,7 @@ var WA='27721252703';
 //           auto-sorted, and picked up by the SGT Hub. Leave '' to keep submissions in the browser only.
 // web3formsKey: emails a copy of every submission to info@sgttools.co.za.
 // payfast: fill in merchantId + merchantKey (sandbox first) to take real card payments. Empty = simulated card page.
-var SITE_CONFIG={version:'2.8.0',
+var SITE_CONFIG={version:'2.8.1',
   bank:{name:'SGT Tools & Hardware',bank:'Capitec Business Bank',account:'1054203393',branch:'470010'}, // EFT details on quotes, PDFs and orders
   bankText:'SGT Tools & Hardware, Capitec Business Bank, account 1054203393, branch code 470010',
   deals:[], // this month's specials, e.g. {code:'GHT705',price:1999,until:'2026-12-31'}
@@ -583,7 +583,7 @@ function sendLive(rec){
     }
   }catch(e){}
 }
-var DELIVERY_FEE=150, FREE_DELIVERY_OVER=1500;
+var DELIVERY_FEE=125, FREE_DELIVERY_OVER=1500;
 
 // ---------- data ----------
 var DATA={products:[],categories:[],byCode:{}};
@@ -1260,7 +1260,8 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
- ['2.8.0','8 Dec 2026',['Checkout now offers every Peach Payments method: card, Pay by Bank, Capitec Pay, PayShap, Scan to Pay, Apple, Google and Samsung Pay, PayJustNow, Payflex, Happy Pay, Float, Mobicred and RCS','Online methods switch on automatically once the Peach keys are added on the server','Manual EFT now shows SGT banking details and the order reference after ordering']],
+ ['2.8.1','8 Dec 2026',['Delivery fee is now R125 (still free over R1,500)']],
+['2.8.0','8 Dec 2026',['Checkout now offers every Peach Payments method: card, Pay by Bank, Capitec Pay, PayShap, Scan to Pay, Apple, Google and Samsung Pay, PayJustNow, Payflex, Happy Pay, Float, Mobicred and RCS','Online methods switch on automatically once the Peach keys are added on the server','Manual EFT now shows SGT banking details and the order reference after ordering']],
 ['2.7.3','8 Dec 2026',['New home page slide for TOTAL power tools, with buttons to shop TOTAL and all power tools']],
  ['2.7.2','8 Dec 2026',['VAT is no longer mentioned anywhere customers look: product pages, specials, search results, cart, checkout and quotes. Totals are unchanged']],
  ['2.7.1','7 Dec 2026',['Brand tiles on the home page show each brand’s logo (taken from the brand’s own website) instead of its name; Majesta, KUDU and Eurotool still show their name']],
