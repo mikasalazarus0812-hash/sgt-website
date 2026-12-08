@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SGT Tools &amp; Hardware | Power tools, hand tools &amp; hardware</title>
+<meta name="claude:search" content="Online store for a tools and hardware shop: browse a catalogue, add items to a cart or quote list, and check out. The checkout offers cards, Pay by Bank, Capitec Pay, PayShap, QR, phone wallets, buy now pay later and manual EFT through a payment gateway, simulated in this preview. Green and gold retail website with an account area and a staff orders inbox.">
 <meta name="description" content="SGT Tools &amp; Hardware, Lenasia: 5,000+ power tools, hand tools, safety gear, plumbing, electrical and workshop supplies. Buy online or request a trade quote. Trade quotes the same day.">
 <link rel="canonical" href="https://sgttools.co.za/">
 <link rel="icon" type="image/png" href="logo.png">
@@ -130,6 +131,9 @@ section.blk{padding:56px 0}
 .fgrid .full{grid-column:1/-1}
 .radio{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#fff}
 .radio.on{border-color:var(--green);background:#F4F8F1}
+.pgrp{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.pgrp legend{font-weight:700;font-size:14px;padding:0 0 6px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}.pgrid .radio{min-height:64px}
+.bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;background:var(--paper);border-radius:8px;padding:14px;text-align:left}.bank div{display:flex;flex-direction:column;gap:2px}
 .radio input{margin-top:3px;width:18px;height:18px}
 /* pay */
 .paybox{max-width:520px;margin:32px auto 64px;padding:28px;display:flex;flex-direction:column;gap:16px}
@@ -419,7 +423,7 @@ img{max-width:100%}
 </style>
 </head>
 <body>
-<div class="demo-banner">Working demo of the new SGT Tools website · payments are simulated, no real money is taken</div>
+<div class="demo-banner">Working demo of the new SGT Tools website · payments are simulated here, no real money is taken</div>
 <header class="site">
 <div class="bar1"><div class="wrap hrow">
 <a class="logo" href="#home" aria-label="SGT Tools &amp; Hardware home"><span class="lchip"><img src="img/logo-mark.png" alt="SGT"><span class="ldiv"></span><span class="ltxt">TOOLS &amp;<br>HARDWARE</span></span></a>
@@ -469,7 +473,7 @@ var WA='27721252703';
 //           auto-sorted, and picked up by the SGT Hub. Leave '' to keep submissions in the browser only.
 // web3formsKey: emails a copy of every submission to info@sgttools.co.za.
 // payfast: fill in merchantId + merchantKey (sandbox first) to take real card payments. Empty = simulated card page.
-var SITE_CONFIG={version:'2.7.3',
+var SITE_CONFIG={version:'2.8.0',
   bank:{name:'SGT Tools & Hardware',bank:'Capitec Business Bank',account:'1054203393',branch:'470010'}, // EFT details on quotes, PDFs and orders
   bankText:'SGT Tools & Hardware, Capitec Business Bank, account 1054203393, branch code 470010',
   deals:[], // this month's specials, e.g. {code:'GHT705',price:1999,until:'2026-12-31'}
@@ -478,11 +482,59 @@ var SITE_CONFIG={version:'2.7.3',
   // Tile colour behind logos that are white or yellow (made for dark backgrounds)
   brandLogoBg:{'TOTAL':'#117076','Milwaukee':'#db011c','Tork Craft':'#1a1a1a','Academy':'#1a1a1a'},
   relayUrl:'https://script.google.com/macros/s/AKfycbxKIXeIcRPYQZyIQLJfCwJjPjVlZG9_i0luNohdEy8KvuMv2CJ9RiNzbUPEEuxJzoge/exec',web3formsKey:'701182cc-a0f0-4a34-a8f9-eea05941fc81',
-  payfast:{merchantId:'',merchantKey:'',sandbox:true}};
+  // Payment gateway: Peach Payments. Keys live ONLY on the server (Vercel environment variables), never in this page.
+  // The page asks /api/peach-checkout which methods are switched on. Until the keys are set, online methods stay hidden on the live site.
+  peach:{api:'/api/peach-checkout'},
+  // Manual EFT: fill in SGT's real business account before going live.
+  bank:{bank:'[Bank name]',holder:'SGT Tools & Hardware (Pty) Ltd',account:'[Account number]',branch:'[Branch code]',type:'Business current account'}};
 function liveSite(){return /(^|\.)sgttools\.co\.za$/.test(location.hostname)}
 function cardOn(){return payfastOn()||!liveSite()} // live site: no simulated card payments
 function relayOn(){return /^https:\/\/script\.google\.com\//.test(SITE_CONFIG.relayUrl)}
-function payfastOn(){var pf=SITE_CONFIG.payfast||{};return !!(pf.merchantId&&pf.merchantKey&&location.protocol==='https:')}
+function gatewayHost(){return location.protocol==='https:'&&(liveSite()||/\.vercel\.app$/.test(location.hostname))}
+var PEACH={configured:false,test:true,methods:[]};
+function peachOn(){return !!PEACH.configured}
+function payfastOn(){return false} // replaced by Peach Payments
+// ---------- payment methods (code = Peach Payments method name) ----------
+var PAY_METHODS=[
+ {v:'card',g:'now',t:'Credit or debit card',d:'Visa, Mastercard, Amex, Diners',code:'CARD'},
+ {v:'ieft',g:'now',t:'Pay by Bank (Instant EFT)',d:'Pay from your own online banking, cleared at once',code:'PAYBYBANK'},
+ {v:'capitec',g:'now',t:'Capitec Pay',d:'Approve the payment in your Capitec app',code:'CAPITECPAY'},
+ {v:'payshap',g:'now',t:'PayShap',d:'Instant payment from your banking app',code:'PAYSHAP'},
+ {v:'scantopay',g:'now',t:'Scan to Pay QR',d:'Scan with your banking app',code:'MASTERPASS'},
+ {v:'applepay',g:'now',t:'Apple Pay',d:'iPhone, iPad or Mac',code:'APPLE PAY'},
+ {v:'googlepay',g:'now',t:'Google Pay',d:'Android phone or Chrome',code:'GOOGLEPAY'},
+ {v:'samsungpay',g:'now',t:'Samsung Pay',d:'Samsung phone or watch',code:'SAMSUNGPAY'},
+ {v:'payjustnow',g:'later',t:'PayJustNow',d:'3 interest-free monthly payments',code:'PAYJUSTNOW',n:3,every:'month'},
+ {v:'payflex',g:'later',t:'Payflex',d:'4 interest-free payments over 6 weeks',code:'PAYFLEX',n:4,every:'2weeks'},
+ {v:'happypay',g:'later',t:'Happy Pay',d:'Interest-free instalments',code:'HAPPYPAY'},
+ {v:'float',g:'later',t:'Float',d:'Instalments on your existing credit card, no new credit check',code:'FLOAT'},
+ {v:'mobicred',g:'later',t:'Mobicred',d:'Monthly instalments on your Mobicred credit',code:'MOBICRED'},
+ {v:'rcs',g:'later',t:'RCS store card',d:'Pay with your RCS card',code:'RCS'},
+ {v:'eft',g:'off',t:'Bank transfer (manual EFT)',d:'Pay into our account, order number as reference. Released once cleared.'},
+ {v:'store',g:'off',t:'Pay on collection',d:'Card or cash at the counter'}];
+var PAY_GROUPS=[['now','Pay now'],['later','Buy now, pay later'],['off','Pay offline']];
+function payMeta(v){for(var i=0;i<PAY_METHODS.length;i++)if(PAY_METHODS[i].v===v)return PAY_METHODS[i];return {v:v,t:v}}
+function payLabel(v){return v==='card'?'Card':payMeta(v).t}
+function payOnline(v){return !!payMeta(v).code}
+function payAvail(m){
+  if(m.v==='store')return checkoutState.delivery==='collect';
+  if(!m.code)return true;
+  if(peachOn())return PEACH.methods.indexOf(m.code)>=0;
+  return !gatewayHost(); // preview / demo: simulated pages. Live site without keys: hidden.
+}
+function payPlan(m,total){
+  if(!m.n)return [];var out=[],d=new Date(),each=Math.floor(total*100/m.n)/100,last=Math.round((total-each*(m.n-1))*100)/100;
+  for(var i=0;i<m.n;i++){var x=new Date(d);if(m.every==='month')x.setMonth(x.getMonth()+i);else x.setDate(x.getDate()+14*i);out.push({when:i?x.toLocaleDateString('en-ZA',{day:'numeric',month:'short'}):'Today',amt:i===m.n-1?last:each})}
+  return out;
+}
+function bankHtml(ref){var b=SITE_CONFIG.bank||{};
+  return '<div class="bank"><div><span class="muted">Bank</span><strong>'+esc(b.bank)+'</strong></div><div><span class="muted">Account name</span><strong>'+esc(b.holder)+'</strong></div><div><span class="muted">Account number</span><strong>'+esc(b.account)+'</strong></div><div><span class="muted">Branch code</span><strong>'+esc(b.branch)+'</strong></div><div><span class="muted">Account type</span><strong>'+esc(b.type)+'</strong></div><div><span class="muted">Reference</span><span><strong>'+esc(ref)+'</strong> <button type="button" class="link small" data-copy="'+esc(ref)+'">Copy</button></span></div></div>';
+}
+function startPeach(o,m){
+  var c=o.customer||{};
+  return fetch(SITE_CONFIG.peach.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:o.ref,amount:Number(o.total).toFixed(2),method:m.code,customer:{first_name:c.first_name||'',last_name:c.last_name||'',email:c.email||'',phone:c.phone||''}})})
+   .then(function(r){return r.json()}).then(function(d){if(!d||!d.ok||!d.redirectUrl)throw new Error((d&&d.error)||'Payment could not start');return d});
+}
 function md5(str){
   function cmn(q,a,b,x,s,t){a=(a+q+x+t)|0;return (((a<<s)|(a>>>(32-s)))+b)|0}
   function ff(a,b,c,d,x,s,t){return cmn((b&c)|(~b&d),a,b,x,s,t)}
@@ -515,17 +567,6 @@ function md5(str){
 }
 
 function pfEnc(v){return encodeURIComponent(String(v).trim()).replace(/%20/g,'+').replace(/[!'()*~]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase()})}
-function payWithPayFast(o){
-  var pf=SITE_CONFIG.payfast,base=location.origin+location.pathname,c=o.customer||{};
-  var f=[['merchant_id',pf.merchantId],['merchant_key',pf.merchantKey],['return_url',base+'#order-done'],['cancel_url',base+'#checkout']];
-  if(relayOn())f.push(['notify_url',SITE_CONFIG.relayUrl]);
-  f.push(['name_first',c.first_name||''],['name_last',c.last_name||''],['email_address',c.email||''],['m_payment_id',o.ref],['amount',Number(o.total).toFixed(2)],['item_name','SGT Tools order '+o.ref]);
-  f=f.filter(function(x){return String(x[1]).trim()!==''});
-  var sig=md5(f.map(function(x){return x[0]+'='+pfEnc(x[1])}).join('&'));
-  var form=document.createElement('form');form.method='POST';form.action=(pf.sandbox?'https://sandbox.payfast.co.za':'https://www.payfast.co.za')+'/eng/process';
-  f.concat([['signature',sig]]).forEach(function(x){var i=document.createElement('input');i.type='hidden';i.name=x[0];i.value=String(x[1]).trim();form.appendChild(i)});
-  document.body.appendChild(form);form.submit();
-}
 function sendLive(rec){
   try{
     var sp=subPayload(rec).payload;sp.category=rec.category;
@@ -628,7 +669,7 @@ Store.update=function(id,patch){
 function fromSheet(x){var p=x.payload||{},c=p.customer||{},prices=null;try{prices=x.staff_prices?JSON.parse(x.staff_prices):null}catch(e){}
   var items=(p.items||[]).map(function(i){return {code:i.code,name:i.description,qty:i.qty,unit:i.unit_price,total:i.unit_price!=null?Math.round(i.unit_price*i.qty*100)/100:null,reason:i.unit_price==null?'Price to be confirmed':''}});
   var t=p.totals||{};
-  return {id:x.ref,ref:x.ref,type:p.type||'contact',category:x.category,createdAt:String(x.received||p.created_at||''),validUntil:p.valid_until,status:x.staff_status||(p.type==='order'&&p.payment==='card'?'Awaiting payment':'New'),
+  return {id:x.ref,ref:x.ref,type:p.type||'contact',category:x.category,createdAt:String(x.received||p.created_at||''),validUntil:p.valid_until,status:x.staff_status||(p.type==='order'&&payOnline(p.payment)?'Awaiting payment':'New'),
     customer:{first_name:c.first_name,last_name:c.last_name,name:((c.first_name||'')+' '+(c.last_name||'')).trim(),company:c.company,email:c.email,phone:c.phone,address:c.address},
     items:items,subject:p.subject,message:p.message,notes:p.type==='quote'?p.message:'',marketing_consent:!!p.marketing_consent,account:c.account_number,
     subtotal:t.subtotal,total:p.type==='order'?t.total:undefined,quoteTotal:p.type==='quote'?t.total:undefined,delivery:p.delivery,payment:p.payment,payRef:p.pay_ref,
@@ -854,7 +895,7 @@ function accQuoteRow(q){var tot=q.items.reduce(function(a,i,ix){var u=quoteUnit(
   '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><strong class="price" style="font-size:22px">'+(tot?money(tot):'')+'</strong>'+(quoteReady(q)?'<button class="btn btn-gold btn-sm" data-accacc="'+esc(q.ref)+'">Accept &amp; pay</button>':'')+(canChange(q)?'<button class="btn btn-line btn-sm" data-qchange="'+esc(q.ref)+'">Change this quote</button>':'')+'<button class="btn btn-line btn-sm" data-qopen="'+esc(q.ref)+'">'+(open?'Hide':'View')+'</button></div></div>'+
   (open?'<div style="padding:0 16px 16px">'+quoteDoc(q)+'<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+(quoteReady(q)?'<button class="btn btn-gold" data-qact="accept" data-ref="'+esc(q.ref)+'">Accept quote &amp; pay</button>':'')+qShareBtns(q)+'</div></div>':'')+'</div>'}
 function accOrderRow(o){var open=Auth.open===o.ref;
-  return '<div class="card"><div class="arow"><div><strong>'+esc(o.ref)+'</strong> <span class="small muted">· '+esc(fmtDate(o.createdAt))+' · '+o.items.length+' item(s)'+(o.payment?' · '+esc({card:'Card',eft:'EFT',store:'Pay on collection'}[o.payment]||o.payment):'')+'</span><div style="margin-top:4px">'+stBadge(o.status||'Received')+'</div></div>'+
+  return '<div class="card"><div class="arow"><div><strong>'+esc(o.ref)+'</strong> <span class="small muted">· '+esc(fmtDate(o.createdAt))+' · '+o.items.length+' item(s)'+(o.payment?' · '+esc(payLabel(o.payment)):'')+'</span><div style="margin-top:4px">'+stBadge(o.status||'Received')+'</div></div>'+
   '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><strong class="price" style="font-size:22px">'+money(o.total||o.subtotal||0)+'</strong><button class="btn btn-line btn-sm" data-reorder="'+esc(o.ref)+'">Buy again</button><button class="btn btn-line btn-sm" data-qopen="'+esc(o.ref)+'">'+(open?'Hide':'View')+'</button></div></div>'+
   (open?'<div style="padding:0 16px 16px" class="tblwrap"><table class="it"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>'+o.items.map(function(i){return '<tr><td>'+esc(i.name)+' <span class="small muted">'+esc(i.code)+'</span></td><td class="r">'+i.qty+'</td><td class="r">'+(i.unit!=null?money(i.unit):'')+'</td><td class="r">'+(i.unit!=null?money(i.unit*i.qty):'')+'</td></tr>'}).join('')+'</tbody></table></div>':'')+'</div>'}
 V.account=function(){
@@ -1045,17 +1086,21 @@ function readCust(prefix,needAddress){
   return ok?c:null;
 }
 V.checkout=function(){
-  if(!cardOn()&&checkoutState.pay==='card')checkoutState.pay='eft';
+  if(!payAvail(payMeta(checkoutState.pay))||!PAY_METHODS.some(function(m){return m.v===checkoutState.pay}))checkoutState.pay=(PAY_METHODS.filter(payAvail)[0]||{v:'eft'}).v;
   var cl=cartLines();if(!cl.length)return '<div class="wrap"><div class="empty" style="margin:40px 0">Your cart is empty. <button class="link" data-go="catalogue">Browse the catalogue</button></div></div>';
   var t=totals();
   var pr=function(v,title,desc){return '<label class="radio'+(checkoutState.pay===v?' on':'')+'"><input type="radio" name="pay" value="'+v+'" '+(checkoutState.pay===v?'checked':'')+'><span><strong>'+title+'</strong><br><span class="small muted">'+desc+'</span></span></label>'};
   return '<div class="wrap"><div class="crumb"><a href="#cart">Cart</a> / <strong style="color:var(--ink)">Checkout</strong></div><h1 style="margin:6px 0 20px">Checkout</h1><form id="coForm" class="two" novalidate>'+
   '<div style="display:flex;flex-direction:column;gap:20px"><section class="card panel"><h3>Your details</h3><div class="fgrid">'+custFields('co',{address:checkoutState.delivery==='deliver'})+'</div></section>'+
   '<section class="card panel"><h3>Delivery</h3><label class="radio'+(checkoutState.delivery==='collect'?' on':'')+'"><input type="radio" name="codel" value="collect" '+(checkoutState.delivery==='collect'?'checked':'')+'><span><strong>Collect in store</strong><br><span class="small muted">53 Poplar Avenue, Lenasia · ready in about 2 hours</span></span></label><label class="radio'+(checkoutState.delivery==='deliver'?' on':'')+'"><input type="radio" name="codel" value="deliver" '+(checkoutState.delivery==='deliver'?'checked':'')+'><span><strong>Deliver to me</strong><br><span class="small muted">'+money(DELIVERY_FEE)+', free over '+money(FREE_DELIVERY_OVER)+'</span></span></label></section>'+
-  '<section class="card panel"><h3>Payment</h3>'+(cardOn()?pr('card','Card (online)','Visa / Mastercard via a secure payment page'):'')+pr('eft','EFT / bank transfer','We email banking details; order is released once paid')+pr('store','Pay on collection','Pay by card or cash at the counter')+'</section></div>'+
+  '<section class="card panel"><h3>Payment</h3>'+(peachOn()&&PEACH.test?'<div class="demo-note">Test mode: online methods open the Peach Payments <strong>sandbox</strong>. No real money is taken.</div>':!gatewayHost()?'<div class="demo-note">Preview: online methods open a simulated payment page. The live site uses Peach Payments.</div>':'')+
+  PAY_GROUPS.map(function(g){var ms=PAY_METHODS.filter(function(m){return m.g===g[0]&&payAvail(m)});if(!ms.length)return '';
+    return '<fieldset class="pgrp"><legend>'+g[1]+'</legend><div class="pgrid">'+ms.map(function(m){var pl=payPlan(m,t.tot);return pr(m.v,m.t,pl.length?pl.length+' × '+money(pl[0].amt)+' · '+m.d:m.d)}).join('')+'</div></fieldset>'}).join('')+
+  (peachOn()&&payOnline(checkoutState.pay)?'<div class="small muted">You pay on Peach Payments\' secure page, then come straight back here.</div>':'')+
+  (checkoutState.pay==='eft'?'<div class="small muted">Our banking details and your reference are shown after you place the order.</div>':'')+'<span class="err" id="payErr"></span></section></div>'+
   '<section class="card panel buy" style="position:sticky;top:150px"><h3>Order summary</h3>'+cl.map(function(l){return '<div class="tot small"><span>'+l.q+' × '+esc(l.p.n)+'</span><span>'+money(l.total)+'</span></div>'}).join('')+
   '<div style="border-top:1px solid var(--line2);padding-top:10px;display:flex;flex-direction:column;gap:6px"><div class="tot"><span class="muted">Subtotal</span><span>'+money(t.sub)+'</span></div><div class="tot"><span class="muted">Delivery</span><span>'+(t.del?money(t.del):'Free')+'</span></div><div class="tot big"><span>Total</span><span>'+money(t.tot)+'</span></div></div>'+
-  '<button class="btn btn-gold" type="submit" style="min-height:52px">'+(checkoutState.pay==='card'?'Continue to payment':'Place order')+'</button><a href="#cart" class="small" style="text-align:center">Back to cart</a></section></form></div>';
+  '<button class="btn btn-gold" type="submit" style="min-height:52px">'+(payOnline(checkoutState.pay)?'Continue to '+esc(payMeta(checkoutState.pay).t):'Place order')+'</button><a href="#cart" class="small" style="text-align:center">Back to cart</a></section></form></div>';
 };
 var pending=null;
 function buildOrder(c,status){
@@ -1066,21 +1111,28 @@ function buildOrder(c,status){
 }
 V.pay=function(){
   if(!pending)return '<div class="wrap"><div class="empty" style="margin:40px 0">No payment in progress. <a href="#cart">Back to cart</a></div></div>';
-  return '<div class="wrap"><div class="card paybox" id="payBox"><div class="tot"><strong style="font-size:18px">Secure payment</strong><span class="badge b-grey">Demo gateway</span></div>'+
+  var m=payMeta(pending.payment),plan=payPlan(m,pending.total);
+  var head='<div class="tot"><strong style="font-size:18px">'+esc(m.t)+'</strong><span class="badge b-grey">Simulated</span></div>'+
+    '<div class="tot big"><span>Pay SGT Tools &amp; Hardware</span><span>'+money(pending.total)+'</span></div><span class="small muted">Order '+esc(pending.ref)+'</span>';
+  if(m.v==='card')return '<div class="wrap"><div class="card paybox" id="payBox">'+head+
   '<div class="demo-note">This is a simulated card page. <strong>Do not enter real card details.</strong> Use the test card below. A card ending in 0002 shows a declined payment.</div>'+
-  '<div class="tot big"><span>Pay SGT Tools &amp; Hardware</span><span>'+money(pending.total)+'</span></div><span class="small muted">Order '+esc(pending.ref)+'</span>'+
   '<form id="payForm" novalidate style="display:flex;flex-direction:column;gap:12px">'+
-  '<label class="f">Card number<input class="inp" id="cn" inputmode="numeric" value="[card number redacted]" autocomplete="off"><span class="err" data-err="cn"></span></label>'+
+  '<label class="f">Card number<input class="inp" id="cn" inputmode="numeric" value="4242 4242 4242 4242" autocomplete="off"><span class="err" data-err="cn"></span></label>'+
   '<div class="fgrid"><label class="f">Expiry (MM/YY)<input class="inp" id="ce" value="12/29" autocomplete="off"><span class="err" data-err="ce"></span></label><label class="f">CVV<input class="inp" id="cv" value="123" inputmode="numeric" autocomplete="off"><span class="err" data-err="cv"></span></label></div>'+
   '<label class="f">Name on card<input class="inp" id="cnm" value="'+esc(pending.customer.name)+'" autocomplete="off"></label>'+
   '<button class="btn btn-green" type="submit" style="min-height:52px">Pay '+money(pending.total)+'</button><button class="link small" type="button" data-cancelpay="1">Cancel and return to checkout</button></form></div></div>';
+  return '<div class="wrap"><div class="card paybox" id="payBox">'+head+
+  '<div class="demo-note">Simulated '+esc(m.t)+' page for the preview. On the live site Peach Payments takes the customer to '+esc(m.t)+' to approve.</div>'+
+  (plan.length?'<table class="it"><thead><tr><th>Instalment</th><th class="r">Amount</th></tr></thead><tbody>'+plan.map(function(x){return '<tr><td>'+esc(x.when)+'</td><td class="r">'+money(x.amt)+'</td></tr>'}).join('')+'</tbody></table><span class="small muted">Interest-free. SGT is paid the full amount upfront.</span>':'')+
+  '<button class="btn btn-green" type="button" data-simpay="ok" style="min-height:52px">'+(plan.length?'Approve plan · '+money(plan[0].amt)+' today':'Approve '+money(pending.total))+'</button>'+
+  '<div style="display:flex;gap:14px;flex-wrap:wrap"><button class="link small" type="button" data-simpay="fail">Show a declined result</button><button class="link small" type="button" data-cancelpay="1">Choose another payment method</button></div></div></div>';
 };
 function luhn(n){var s=0,alt=false;for(var i=n.length-1;i>=0;i--){var d=+n[i];if(alt){d*=2;if(d>9)d-=9}s+=d;alt=!alt}return s%10===0}
 V['order-done']=function(){
   var o=lastDone;if(!o||o.type!=='order')return '<div class="wrap"><div class="empty" style="margin:40px 0">Nothing to show. <a href="#home">Home</a></div></div>';
-  var payMsg={card:o.payfastReturn?'Thank you – PayFast is confirming your payment. We will WhatsApp you once it clears.':'Payment received. Thank you!',eft:'Please pay by EFT using your order number as reference. Banking details: '+SITE_CONFIG.bankText+'.',store:'Pay at the counter when you collect.'}[o.payment];
+  var pm=payMeta(o.payment),gr=o.gatewayResult,payMsg=o.payment==='eft'?'Please pay by EFT into the account below, using your order number as the reference. We release the order once the money clears.':o.payment==='store'?'Pay at the counter when you collect.':o.status==='Paid'?'Payment received via '+pm.t+'. Thank you!':gr==='success'?'Thank you – your '+pm.t+' payment was approved. We will confirm by WhatsApp.':gr==='pending'?'Your '+pm.t+' payment is still processing. We will WhatsApp you once it clears.':gr==='failed'?'The '+pm.t+' payment was not completed, so no money was taken. Your items are back in your cart: try again or choose another method.':'Awaiting your '+pm.t+' payment.';
   return '<div class="wrap"><div class="card done"><div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#33522A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></div>'+
-  '<h1>Order placed</h1><p style="margin:0;font-size:17px">Order number <strong>'+esc(o.ref)+'</strong> · total <strong>'+money(o.total)+'</strong></p><p class="muted" style="margin:0">'+esc(payMsg)+' '+(o.delivery==='collect'?'We will WhatsApp '+esc(o.customer.phone)+' when it is ready for collection.':'We will contact you to arrange delivery.')+'</p>'+
+  '<h1>'+(gr==='failed'?'Payment not completed':'Order placed')+'</h1><p style="margin:0;font-size:17px">Order number <strong>'+esc(o.ref)+'</strong> · total <strong>'+money(o.total)+'</strong></p><p class="muted" style="margin:0">'+esc(payMsg)+' '+(gr==='failed'?'':o.delivery==='collect'?'We will WhatsApp '+esc(o.customer.phone)+' when it is ready for collection.':'We will contact you to arrange delivery.')+'</p>'+(gr==='failed'?'<a class="btn btn-gold" href="#checkout" style="align-self:flex-start">Try the payment again</a>':'')+(o.payment==='eft'?bankHtml(o.ref)+'<span class="small muted">Email proof of payment to sales@sgttools.co.za.</span>':'')+
   '<div class="tblwrap"><table class="it"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Total</th></tr></thead><tbody>'+o.items.map(function(i){return '<tr><td>'+esc(i.name)+'</td><td class="r">'+i.qty+'</td><td class="r">'+money(i.total)+'</td></tr>'}).join('')+'</tbody></table></div>'+
   (o.savedWhere==='local'?'<p class="small muted" style="margin:0">Saved in this browser (shared inbox not available for your account).</p>':'')+
   '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" data-go="catalogue">Continue shopping</button><a class="btn btn-line" href="#home">Back to home</a></div></div></div>';
@@ -1208,7 +1260,8 @@ V.trade=function(){return simpleForm('trForm','Open a trade account','Contractor
 V.service=function(){return simpleForm('svForm','Book tool servicing','Book a drop-off for servicing or repairs. We will confirm a time and send a quote before any work starts.',
  '<label class="f">Tool type<select class="inp" id="svForm-tool"><option>Drill / rotary hammer</option><option>Angle grinder</option><option>Saw</option><option>Welding machine</option><option>Compressor / pump</option><option>Other</option></select></label><label class="f">Preferred drop-off date<input class="inp" type="date" id="svForm-date"></label><label class="f full">Brand &amp; model<input class="inp" id="svForm-model" placeholder="e.g. TOTAL TH1153216"></label><label class="f full">What is the problem? *<textarea class="inp" id="svForm-msg" rows="4"></textarea><span class="err" data-err="svForm-msg"></span></label>','Book service')};
 var CHANGES=[
- ['2.7.3','8 Dec 2026',['New home page slide for TOTAL power tools, with buttons to shop TOTAL and all power tools']],
+ ['2.8.0','8 Dec 2026',['Checkout now offers every Peach Payments method: card, Pay by Bank, Capitec Pay, PayShap, Scan to Pay, Apple, Google and Samsung Pay, PayJustNow, Payflex, Happy Pay, Float, Mobicred and RCS','Online methods switch on automatically once the Peach keys are added on the server','Manual EFT now shows SGT banking details and the order reference after ordering']],
+['2.7.3','8 Dec 2026',['New home page slide for TOTAL power tools, with buttons to shop TOTAL and all power tools']],
  ['2.7.2','8 Dec 2026',['VAT is no longer mentioned anywhere customers look: product pages, specials, search results, cart, checkout and quotes. Totals are unchanged']],
  ['2.7.1','7 Dec 2026',['Brand tiles on the home page show each brand’s logo (taken from the brand’s own website) instead of its name; Majesta, KUDU and Eurotool still show their name']],
  ['2.7','30 Nov 2026',['Staff section and version information show at the bottom of the staff pages only (sgttools.co.za/#admin, #contacts, #changes) after the staff key is entered – never on the normal site','Staff bar on the staff pages only (sgttools.co.za/#admin, Website contacts, Version history): links to the inbox, Website contacts, Version history and Staff sign out, plus the website version and VAT note. Nothing staff-related shows on the customer pages','Quotes show the customer’s name as the customer name, with the company (if any) underneath – before, the company field was shown instead of the name','“Change this quote” for signed-in customers: copies a quote’s items into the quote list to change quantities or add/remove items, then sends it as a new quote number; the old quote is marked “Replaced” and can no longer be accepted. The new quote’s notes say which quote it replaces']],
@@ -1324,7 +1377,7 @@ function adminDetail(r){
   return '<div class="card panel"><div class="tot" style="flex-wrap:wrap"><div><span class="small muted">'+esc(TYPE_LBL[r.type]||r.type)+' · '+esc(fmtDate(r.createdAt))+'</span><h2 style="margin-top:4px">'+esc(r.ref)+'</h2></div>'+
   '<label class="f" style="min-width:200px">Status<select class="inp" id="aStatus">'+st.map(function(s){return '<option'+(s===r.status?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></label></div>'+
   '<div class="small"><span class="badge b-grey">'+esc(r.category||categorise(r))+'</span> '+(r.marketing_consent?'<span class="badge b-quote">Agreed to marketing</span>':'<span class="badge b-grey">No marketing consent</span>')+'</div><div class="fgrid small"><div><strong>Customer</strong><br>'+esc(c.name||'—')+(c.company?'<br>'+esc(c.company):'')+'</div><div><strong>Contact</strong><br>'+esc(c.phone||'')+'<br>'+esc(c.email||'')+'</div>'+
-  (r.type==='order'?'<div><strong>Delivery</strong><br>'+(r.delivery==='deliver'?'Deliver to: '+esc(c.address||'—'):'Collect in store')+'</div><div><strong>Payment</strong><br>'+esc({card:'Card (paid online)',eft:'EFT',store:'Pay on collection'}[r.payment]||r.payment)+'</div>':'')+'</div>'+
+  (r.type==='order'?'<div><strong>Delivery</strong><br>'+(r.delivery==='deliver'?'Deliver to: '+esc(c.address||'—'):'Collect in store')+'</div><div><strong>Payment</strong><br>'+esc(payLabel(r.payment)+(r.status==='Paid'?' (paid online)':''))+'</div>':'')+'</div>'+
   itemsTbl+
   (r.type==='order'?'<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="small muted">Subtotal '+money(r.subtotal)+' · Delivery '+(r.deliveryFee?money(r.deliveryFee):'free')+'</span><strong style="font-size:18px">Total '+money(r.total)+'</strong></div>':'')+
   (isQ&&items.length?'<div class="tot"><span class="muted">Quote total</span><strong id="qTot" style="font-size:18px">'+money(qTotal)+'</strong></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-green" data-asave="prices">Save prices &amp; mark Quoted</button><button class="btn btn-gold" data-aconvert="1">Convert to order</button></div>':'')+
@@ -1441,6 +1494,11 @@ document.addEventListener('click',function(e){
   if(d.page){CS.page=+d.page;render();return}
   if(d.clear){var c=d.clear;if(c==='all'){var cat=CS.cat;resetFilters();CS.cat=cat}else if(c==='q'){CS.q='';$('#q').value=''}else if(c==='buy'||c==='quote')CS.modes[c]=true;else if(c==='brand')CS.brands[d.v]=false;else if(c==='price'){CS.min='';CS.max=''}else if(c==='stock')CS.stock=false;CS.page=1;rerender();return}
   if(d.cancelpay){pending=null;navigate('checkout');return}
+  if(d.simpay&&pending){var bx=$('#payBox');
+    if(d.simpay==='fail'){bx.innerHTML='<div class="tot"><strong style="font-size:18px">Payment not approved</strong><span class="badge b-red">Declined</span></div><p style="margin:0">'+esc(payLabel(pending.payment))+' did not approve this payment (simulated). No money was taken.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-line" data-cancelpay="1">Choose another payment method</button></div>';return}
+    bx.innerHTML='<div class="spinner" role="status" aria-label="Processing"></div><p style="text-align:center;margin:0">Waiting for '+esc(payLabel(pending.payment))+' to confirm…</p>';
+    setTimeout(function(){var o=pending;if(!o)return;o.status='Paid';o.paidAt=nowIso();o.payRef='DEMO-'+Math.random().toString(36).slice(2,10).toUpperCase();pending=null;finishOrder(o)},1500);return}
+  if(d.copy){try{navigator.clipboard.writeText(d.copy).then(function(){toast('Copied '+d.copy)},function(){toast('Select and copy: '+d.copy)})}catch(e){toast('Select and copy: '+d.copy)}return}
   if(d.atab){AS.tab=d.atab;AS.sel=null;rerender();return}
   if(d.sheetload){Store.loadSheet();return}
   if(d.sheetout){lsSet('sgt-staff-token','');Store.mode='local';Store.items=[];Store.note='';updateAdminUI();toast('Staff signed out');if(/^(admin|contacts|changes)$/.test(current))rerender();return}
@@ -1503,10 +1561,13 @@ document.addEventListener('submit',function(e){
   if(f.id==='priceForm'){CS.min=$('#pmin').value;CS.max=$('#pmax').value;CS.page=1;rerender();return}
   if(f.id==='coForm'){
     var c=readCust('co',checkoutState.delivery==='deliver');if(!c){toast('Please check the highlighted fields');return}
-    if(checkoutState.pay==='card'&&payfastOn()){var po=buildOrder(c,'Awaiting payment');po.category='Online order';po.marketing_consent=!!c.marketing;
-      try{sessionStorage.setItem('sgt-last',JSON.stringify(po))}catch(e){}
-      Store.add(po).then(function(){cart=[];saveLists();payWithPayFast(po)});return}
-    if(checkoutState.pay==='card'){pending=buildOrder(c,'Awaiting payment');navigate('pay');return}
+    var pmx=payMeta(checkoutState.pay);
+    if(pmx.code&&peachOn()){var po=buildOrder(c,'Awaiting payment');po.category='Online order';po.marketing_consent=!!c.marketing;
+      var sb=$('#coForm button[type=submit]');if(sb){sb.disabled=true;sb.textContent='Opening '+pmx.t+'…'}
+      Store.add(po).then(function(){return startPeach(po,pmx)}).then(function(d){
+        try{sessionStorage.setItem('sgt-last',JSON.stringify(po))}catch(e){}cart=[];saveLists();location.href=d.redirectUrl})
+      .catch(function(e){if(sb){sb.disabled=false;sb.textContent='Continue to '+pmx.t}var pe=$('#payErr');if(pe)pe.textContent='Peach Payments could not open ('+e.message+'). Please try again or choose another method.'});return}
+    if(pmx.code){pending=buildOrder(c,'Awaiting payment');navigate('pay');return}
     var o=buildOrder(c,checkoutState.pay==='eft'?'Awaiting payment':'New');finishOrder(o);return}
   if(f.id==='payForm'){
     var cn=$('#cn').value.replace(/\s/g,''),ce=$('#ce').value.trim(),cv=$('#cv').value.trim(),ok=true;
@@ -1603,8 +1664,12 @@ function buildNav(){
   $('#cmenuIn').innerHTML='<button data-cat=""><strong>All products</strong><span class="muted">'+DATA.products.length.toLocaleString('en-ZA')+'</span></button>'+cs.map(function(c){return '<button data-cat="'+esc(c.id)+'"><span>'+esc(c.name)+'</span><span class="muted">'+c.count+'</span></button>'}).join('');
   $('#qcat').innerHTML='<option value="">All</option>'+cs.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'}).join('');
 }
-if(payfastOn()||liveSite()){var db0=$('.demo-banner');if(db0)db0.parentNode.removeChild(db0)}
-try{var pfLast=sessionStorage.getItem('sgt-last');if(pfLast&&/order-done/.test(location.hash)){lastDone=JSON.parse(pfLast);lastDone.payment='card';lastDone.payfastReturn=true;sessionStorage.removeItem('sgt-last');cart=[];saveLists()}}catch(e){}
+if(liveSite()){var db0=$('.demo-banner');if(db0)db0.parentNode.removeChild(db0)}
+try{var pq=new URLSearchParams(location.search),pres=pq.get('peach'),pfLast=sessionStorage.getItem('sgt-last');
+  if(pres&&pfLast){lastDone=JSON.parse(pfLast);lastDone.gatewayResult=pres;sessionStorage.removeItem('sgt-last');
+    if(pres==='failed'){cart=(lastDone.items||[]).map(function(i){return {c:i.code,q:i.qty}})}else{cart=[]}saveLists();
+    history.replaceState(null,'',location.pathname+'#order-done')}}catch(e){}
+if(gatewayHost())fetch(SITE_CONFIG.peach.api).then(function(r){return r.json()}).then(function(d){if(d&&d.configured){PEACH={configured:true,test:!!d.test,methods:d.methods||[]};if(/checkout/.test(location.hash))rerender()}}).catch(function(){});
 updateCounts();updateAcct();
 fetch('products.json').then(function(r){return r.json()}).then(function(d){
   DATA.products=d.products;DATA.categories=d.categories;d.products.forEach(function(p){DATA.byCode[p.c]=p});
